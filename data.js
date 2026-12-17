@@ -6,6 +6,8 @@
    CC BY 4.0). Score de 0 à 100 = score OIT (0 à 1) × 100.
    Intitulés français des groupes CITP-08 : classification ESCO
    (Commission européenne).
+   Fiches métiers françaises : ROME 4.0, France Travail (Licence Ouverte),
+   fichier rome-metiers.js.
    Les tâches en français sont une adaptation de ENGINEERSKILLS IA
    (voir la page Méthodologie).
 
@@ -38,74 +40,74 @@ const SECTEURS = [
   { id: "edu",  nom: "Éducation & formation",    icone: "book" }
 ];
 
-/* Métiers : id, secteur, nom, code CITP-08 (isco), correspondance (ESCO ou manuelle), formations recommandées */
+/* Métiers : id, secteur, nom, code ROME 4.0 (France Travail), code CITP-08 (isco), correspondance (ESCO ou manuelle), formations recommandées */
 const METIERS = [
   /* Ingénierie */
-  {"id": "ing-civil", "s": "ing", "n": "Ingénieur génie civil", "isco": "2142", "map": "ESCO", "f": ["I1", "B3", "I6", "T2"]},
-  {"id": "ing-affaires", "s": "ing", "n": "Ingénieur d'affaires", "isco": "2433", "map": "ESCO", "f": ["C3", "T9", "I6", "T1"]},
-  {"id": "ing-info", "s": "ing", "n": "Ingénieur informatique", "isco": "2512", "map": "ESCO", "f": ["N1", "N2", "I5", "T2"]},
-  {"id": "ing-methodes", "s": "ing", "n": "Ingénieur méthodes", "isco": "2141", "map": "ESCO", "f": ["I7", "D1", "I4", "T3"]},
-  {"id": "ing-elec", "s": "ing", "n": "Ingénieur électrique", "isco": "2151", "map": "ESCO", "f": ["E1", "I2", "I5", "I8"]},
-  {"id": "ing-meca", "s": "ing", "n": "Ingénieur mécanique / conception", "isco": "2144", "map": "ESCO", "f": ["I3", "I8", "I4", "T2"]},
-  {"id": "ing-energie", "s": "ing", "n": "Ingénieur énergie", "isco": "2151", "map": "manuelle", "f": ["E3", "E1", "E2", "I8"]},
-  {"id": "ing-env", "s": "ing", "n": "Ingénieur environnement / HSE", "isco": "2143", "map": "ESCO", "f": ["E2", "T5", "T3", "T6"]},
-  {"id": "ing-aero", "s": "ing", "n": "Ingénieur aéronautique", "isco": "2144", "map": "ESCO", "f": ["I3", "N1", "I5", "T2"]},
-  {"id": "ing-qualite", "s": "ing", "n": "Ingénieur qualité", "isco": "2141", "map": "manuelle", "f": ["I4", "I7", "T3", "T5"]},
+  {"id": "ing-civil", "s": "ing", "n": "Ingénieur génie civil", "rome": "F1111", "isco": "2142", "map": "ESCO", "f": ["I1", "B3", "I6", "T2"]},
+  {"id": "ing-affaires", "s": "ing", "n": "Ingénieur d'affaires", "rome": "H1102", "isco": "2433", "map": "ESCO", "f": ["C3", "T9", "I6", "T1"]},
+  {"id": "ing-info", "s": "ing", "n": "Ingénieur informatique", "rome": "M1818", "isco": "2512", "map": "ESCO", "f": ["N1", "N2", "I5", "T2"]},
+  {"id": "ing-methodes", "s": "ing", "n": "Ingénieur méthodes", "rome": "H1402", "isco": "2141", "map": "ESCO", "f": ["I7", "D1", "I4", "T3"]},
+  {"id": "ing-elec", "s": "ing", "n": "Ingénieur électrique", "rome": "F1141", "isco": "2151", "map": "ESCO", "f": ["E1", "I2", "I5", "I8"]},
+  {"id": "ing-meca", "s": "ing", "n": "Ingénieur mécanique / conception", "rome": "H1206", "isco": "2144", "map": "ESCO", "f": ["I3", "I8", "I4", "T2"]},
+  {"id": "ing-energie", "s": "ing", "n": "Ingénieur énergie", "rome": "F1113", "isco": "2151", "map": "manuelle", "f": ["E3", "E1", "E2", "I8"]},
+  {"id": "ing-env", "s": "ing", "n": "Ingénieur environnement / HSE", "rome": "H1302", "isco": "2143", "map": "ESCO", "f": ["E2", "T5", "T3", "T6"]},
+  {"id": "ing-aero", "s": "ing", "n": "Ingénieur aéronautique", "rome": "H1206", "isco": "2144", "map": "ESCO", "f": ["I3", "N1", "I5", "T2"]},
+  {"id": "ing-qualite", "s": "ing", "n": "Ingénieur qualité", "rome": "H1520", "isco": "2141", "map": "manuelle", "f": ["I4", "I7", "T3", "T5"]},
   /* Industrie & maintenance */
-  {"id": "ind-techmaint", "s": "ind", "n": "Technicien de maintenance", "isco": "7233", "map": "ESCO", "f": ["I2", "D2", "D3", "T1"]},
-  {"id": "ind-respmaint", "s": "ind", "n": "Responsable maintenance", "isco": "1321", "map": "manuelle", "f": ["I2", "D2", "T7", "T3"]},
-  {"id": "ind-tn", "s": "ind", "n": "Ingénieur travaux neufs", "isco": "2142", "map": "ESCO", "f": ["I6", "I1", "T1", "D3"]},
-  {"id": "ind-conducteur", "s": "ind", "n": "Conducteur de ligne de production", "isco": "3122", "map": "ESCO", "f": ["D1", "I4", "T1", "T8"]},
+  {"id": "ind-techmaint", "s": "ind", "n": "Technicien de maintenance", "rome": "I1304", "isco": "7233", "map": "ESCO", "f": ["I2", "D2", "D3", "T1"]},
+  {"id": "ind-respmaint", "s": "ind", "n": "Responsable maintenance", "rome": "I1102", "isco": "1321", "map": "manuelle", "f": ["I2", "D2", "T7", "T3"]},
+  {"id": "ind-tn", "s": "ind", "n": "Ingénieur travaux neufs", "rome": "I1102", "isco": "2142", "map": "ESCO", "f": ["I6", "I1", "T1", "D3"]},
+  {"id": "ind-conducteur", "s": "ind", "n": "Conducteur de ligne de production", "rome": "H2102", "isco": "3122", "map": "ESCO", "f": ["D1", "I4", "T1", "T8"]},
   /* BTP & construction */
-  {"id": "btp-condtx", "s": "btp", "n": "Conducteur de travaux", "isco": "1323", "map": "ESCO", "f": ["B1", "I6", "D3", "T7"]},
-  {"id": "btp-projeteur", "s": "btp", "n": "Dessinateur-projeteur BIM", "isco": "3118", "map": "ESCO", "f": ["I1", "T1", "T3", "T8"]},
-  {"id": "btp-eco", "s": "btp", "n": "Économiste de la construction", "isco": "3112", "map": "manuelle", "f": ["B2", "B3", "T1", "T2"]},
-  {"id": "btp-chef", "s": "btp", "n": "Chef de chantier", "isco": "3123", "map": "ESCO", "f": ["B1", "D3", "T1", "T7"]},
+  {"id": "btp-condtx", "s": "btp", "n": "Conducteur de travaux", "rome": "F1201", "isco": "1323", "map": "ESCO", "f": ["B1", "I6", "D3", "T7"]},
+  {"id": "btp-projeteur", "s": "btp", "n": "Dessinateur-projeteur BIM", "rome": "F1104", "isco": "3118", "map": "ESCO", "f": ["I1", "T1", "T3", "T8"]},
+  {"id": "btp-eco", "s": "btp", "n": "Économiste de la construction", "rome": "F1120", "isco": "3112", "map": "manuelle", "f": ["B2", "B3", "T1", "T2"]},
+  {"id": "btp-chef", "s": "btp", "n": "Chef de chantier", "rome": "F1202", "isco": "3123", "map": "ESCO", "f": ["B1", "D3", "T1", "T7"]},
   /* Énergie & environnement */
-  {"id": "nrj-manager", "s": "nrj", "n": "Energy manager", "isco": "1349", "map": "ESCO", "f": ["E3", "E1", "T3", "T6"]},
-  {"id": "nrj-cvc", "s": "nrj", "n": "Technicien CVC / génie climatique", "isco": "7127", "map": "manuelle", "f": ["E3", "I2", "T1", "D3"]},
-  {"id": "nrj-enr", "s": "nrj", "n": "Chargé de projets énergies renouvelables", "isco": "2151", "map": "manuelle", "f": ["E1", "E2", "F1", "I6"]},
-  {"id": "nrj-rse", "s": "nrj", "n": "Consultant RSE / carbone", "isco": "2143", "map": "ESCO", "f": ["E2", "T5", "T3", "T9"]},
+  {"id": "nrj-manager", "s": "nrj", "n": "Energy manager", "rome": "F1113", "isco": "1349", "map": "ESCO", "f": ["E3", "E1", "T3", "T6"]},
+  {"id": "nrj-cvc", "s": "nrj", "n": "Technicien CVC / génie climatique", "rome": "I1316", "isco": "7127", "map": "manuelle", "f": ["E3", "I2", "T1", "D3"]},
+  {"id": "nrj-enr", "s": "nrj", "n": "Chargé de projets énergies renouvelables", "rome": "H1237", "isco": "2151", "map": "manuelle", "f": ["E1", "E2", "F1", "I6"]},
+  {"id": "nrj-rse", "s": "nrj", "n": "Consultant RSE / carbone", "rome": "M1406", "isco": "2143", "map": "ESCO", "f": ["E2", "T5", "T3", "T9"]},
   /* Numérique & informatique */
-  {"id": "num-dev", "s": "num", "n": "Développeur web", "isco": "2513", "map": "ESCO", "f": ["N1", "N3", "T2", "T8"]},
-  {"id": "num-data", "s": "num", "n": "Data analyst", "isco": "2511", "map": "ESCO", "f": ["T3", "N2", "T2", "T9"]},
-  {"id": "num-support", "s": "num", "n": "Technicien support informatique", "isco": "3512", "map": "manuelle", "f": ["I5", "T1", "T4", "C2"]},
-  {"id": "num-cdp", "s": "num", "n": "Chef de projet informatique", "isco": "1330", "map": "ESCO", "f": ["N2", "I6", "T7", "T6"]},
+  {"id": "num-dev", "s": "num", "n": "Développeur web", "rome": "M1855", "isco": "2513", "map": "ESCO", "f": ["N1", "N3", "T2", "T8"]},
+  {"id": "num-data", "s": "num", "n": "Data analyst", "rome": "M1419", "isco": "2511", "map": "ESCO", "f": ["T3", "N2", "T2", "T9"]},
+  {"id": "num-support", "s": "num", "n": "Technicien support informatique", "rome": "I1404", "isco": "3512", "map": "manuelle", "f": ["I5", "T1", "T4", "C2"]},
+  {"id": "num-cdp", "s": "num", "n": "Chef de projet informatique", "rome": "M1853", "isco": "1330", "map": "ESCO", "f": ["N2", "I6", "T7", "T6"]},
   /* Finance & comptabilité */
-  {"id": "fin-compta", "s": "fin", "n": "Comptable", "isco": "2411", "map": "ESCO", "f": ["F1", "F2", "T4", "T3"]},
-  {"id": "fin-cdg", "s": "fin", "n": "Contrôleur de gestion", "isco": "2421", "map": "ESCO", "f": ["F1", "T3", "T2", "T9"]},
-  {"id": "fin-banque", "s": "fin", "n": "Conseiller bancaire", "isco": "3312", "map": "ESCO", "f": ["F3", "C2", "T5", "T1"]},
-  {"id": "fin-audit", "s": "fin", "n": "Auditeur", "isco": "2411", "map": "ESCO", "f": ["F2", "J2", "T2", "T3"]},
+  {"id": "fin-compta", "s": "fin", "n": "Comptable", "rome": "M1203", "isco": "2411", "map": "ESCO", "f": ["F1", "F2", "T4", "T3"]},
+  {"id": "fin-cdg", "s": "fin", "n": "Contrôleur de gestion", "rome": "M1204", "isco": "2421", "map": "ESCO", "f": ["F1", "T3", "T2", "T9"]},
+  {"id": "fin-banque", "s": "fin", "n": "Conseiller bancaire", "rome": "C1206", "isco": "3312", "map": "ESCO", "f": ["F3", "C2", "T5", "T1"]},
+  {"id": "fin-audit", "s": "fin", "n": "Auditeur", "rome": "M1202", "isco": "2411", "map": "ESCO", "f": ["F2", "J2", "T2", "T3"]},
   /* Commerce & marketing */
-  {"id": "com-mkt", "s": "com", "n": "Chargé de marketing / communication", "isco": "2431", "map": "ESCO", "f": ["C1", "T5", "T3", "T2"]},
-  {"id": "com-commercial", "s": "com", "n": "Commercial terrain", "isco": "3322", "map": "ESCO", "f": ["C3", "C2", "T1", "T9"]},
-  {"id": "com-client", "s": "com", "n": "Conseiller relation client", "isco": "4222", "map": "manuelle", "f": ["C2", "T9", "T1", "T8"]},
-  {"id": "com-ecom", "s": "com", "n": "Responsable e-commerce", "isco": "1221", "map": "ESCO", "f": ["C1", "T3", "T4", "L1"]},
+  {"id": "com-mkt", "s": "com", "n": "Chargé de marketing / communication", "rome": "M1705", "isco": "2431", "map": "ESCO", "f": ["C1", "T5", "T3", "T2"]},
+  {"id": "com-commercial", "s": "com", "n": "Commercial terrain", "rome": "D1113", "isco": "3322", "map": "ESCO", "f": ["C3", "C2", "T1", "T9"]},
+  {"id": "com-client", "s": "com", "n": "Conseiller relation client", "rome": "D1408", "isco": "4222", "map": "manuelle", "f": ["C2", "T9", "T1", "T8"]},
+  {"id": "com-ecom", "s": "com", "n": "Responsable e-commerce", "rome": "E1113", "isco": "1221", "map": "ESCO", "f": ["C1", "T3", "T4", "L1"]},
   /* RH & administration */
-  {"id": "rh-recrut", "s": "rh", "n": "Chargé de recrutement", "isco": "2423", "map": "ESCO", "f": ["R1", "T5", "T2", "T9"]},
-  {"id": "rh-paie", "s": "rh", "n": "Gestionnaire de paie", "isco": "4313", "map": "ESCO", "f": ["F2", "T4", "T5", "T3"]},
-  {"id": "rh-assistant", "s": "rh", "n": "Assistant(e) de direction", "isco": "3343", "map": "ESCO", "f": ["R2", "T1", "T4", "T8"]},
-  {"id": "rh-rrh", "s": "rh", "n": "Responsable RH", "isco": "1212", "map": "ESCO", "f": ["R3", "T6", "R1", "T5"]},
+  {"id": "rh-recrut", "s": "rh", "n": "Chargé de recrutement", "rome": "M1502", "isco": "2423", "map": "ESCO", "f": ["R1", "T5", "T2", "T9"]},
+  {"id": "rh-paie", "s": "rh", "n": "Gestionnaire de paie", "rome": "M1507", "isco": "4313", "map": "ESCO", "f": ["F2", "T4", "T5", "T3"]},
+  {"id": "rh-assistant", "s": "rh", "n": "Assistant(e) de direction", "rome": "M1604", "isco": "3343", "map": "ESCO", "f": ["R2", "T1", "T4", "T8"]},
+  {"id": "rh-rrh", "s": "rh", "n": "Responsable RH", "rome": "M1503", "isco": "1212", "map": "ESCO", "f": ["R3", "T6", "R1", "T5"]},
   /* Santé */
-  {"id": "sante-ide", "s": "sante", "n": "Infirmier(e)", "isco": "2221", "map": "ESCO", "f": ["S2", "T1", "T2", "T8"]},
-  {"id": "sante-radio", "s": "sante", "n": "Médecin radiologue", "isco": "2212", "map": "ESCO", "f": ["S1", "T2", "T5", "T8"]},
-  {"id": "sante-secr", "s": "sante", "n": "Secrétaire médical(e)", "isco": "3344", "map": "ESCO", "f": ["R2", "S2", "T4", "T1"]},
-  {"id": "sante-pharma", "s": "sante", "n": "Pharmacien d'officine", "isco": "2262", "map": "ESCO", "f": ["S1", "S2", "T9", "T3"]},
+  {"id": "sante-ide", "s": "sante", "n": "Infirmier(e)", "rome": "J1506", "isco": "2221", "map": "ESCO", "f": ["S2", "T1", "T2", "T8"]},
+  {"id": "sante-radio", "s": "sante", "n": "Médecin radiologue", "rome": "J1118", "isco": "2212", "map": "ESCO", "f": ["S1", "T2", "T5", "T8"]},
+  {"id": "sante-secr", "s": "sante", "n": "Secrétaire médical(e)", "rome": "M1609", "isco": "3344", "map": "ESCO", "f": ["R2", "S2", "T4", "T1"]},
+  {"id": "sante-pharma", "s": "sante", "n": "Pharmacien d'officine", "rome": "J1202", "isco": "2262", "map": "ESCO", "f": ["S1", "S2", "T9", "T3"]},
   /* Juridique */
-  {"id": "jur-juriste", "s": "jur", "n": "Juriste d'entreprise", "isco": "2611", "map": "manuelle", "f": ["J1", "J2", "T5", "T2"]},
-  {"id": "jur-avocat", "s": "jur", "n": "Avocat", "isco": "2611", "map": "ESCO", "f": ["J1", "T2", "T9", "T5"]},
-  {"id": "jur-paralegal", "s": "jur", "n": "Assistant juridique", "isco": "3411", "map": "ESCO", "f": ["J1", "T4", "T1", "T8"]},
-  {"id": "jur-dpo", "s": "jur", "n": "Délégué à la protection des données (DPO)", "isco": "2619", "map": "manuelle", "f": ["J2", "T5", "I5", "T6"]},
+  {"id": "jur-juriste", "s": "jur", "n": "Juriste d'entreprise", "rome": "K1903", "isco": "2611", "map": "manuelle", "f": ["J1", "J2", "T5", "T2"]},
+  {"id": "jur-avocat", "s": "jur", "n": "Avocat", "rome": "K1915", "isco": "2611", "map": "ESCO", "f": ["J1", "T2", "T9", "T5"]},
+  {"id": "jur-paralegal", "s": "jur", "n": "Assistant juridique", "rome": "M1612", "isco": "3411", "map": "ESCO", "f": ["J1", "T4", "T1", "T8"]},
+  {"id": "jur-dpo", "s": "jur", "n": "Délégué à la protection des données (DPO)", "rome": "K1906", "isco": "2619", "map": "manuelle", "f": ["J2", "T5", "I5", "T6"]},
   /* Logistique & transport */
-  {"id": "log-appro", "s": "log", "n": "Approvisionneur / supply planner", "isco": "3323", "map": "ESCO", "f": ["L1", "T3", "T4", "T9"]},
-  {"id": "log-prep", "s": "log", "n": "Préparateur de commandes / cariste", "isco": "9333", "map": "ESCO", "f": ["L2", "D3", "T8", "T1"]},
-  {"id": "log-entrepot", "s": "log", "n": "Responsable d'entrepôt", "isco": "1324", "map": "ESCO", "f": ["L2", "L1", "T7", "T6"]},
-  {"id": "log-transport", "s": "log", "n": "Exploitant transport", "isco": "4323", "map": "manuelle", "f": ["L1", "T4", "T9", "T3"]},
+  {"id": "log-appro", "s": "log", "n": "Approvisionneur / supply planner", "rome": "N1303", "isco": "3323", "map": "ESCO", "f": ["L1", "T3", "T4", "T9"]},
+  {"id": "log-prep", "s": "log", "n": "Préparateur de commandes / cariste", "rome": "N1103", "isco": "9333", "map": "ESCO", "f": ["L2", "D3", "T8", "T1"]},
+  {"id": "log-entrepot", "s": "log", "n": "Responsable d'entrepôt", "rome": "N1302", "isco": "1324", "map": "ESCO", "f": ["L2", "L1", "T7", "T6"]},
+  {"id": "log-transport", "s": "log", "n": "Exploitant transport", "rome": "N4203", "isco": "4323", "map": "manuelle", "f": ["L1", "T4", "T9", "T3"]},
   /* Éducation & formation */
-  {"id": "edu-formateur", "s": "edu", "n": "Formateur professionnel", "isco": "2424", "map": "ESCO", "f": ["P1", "P2", "T1", "T2"]},
-  {"id": "edu-ec", "s": "edu", "n": "Enseignant-chercheur en école d'ingénieurs", "isco": "2310", "map": "ESCO", "f": ["P1", "P2", "T2", "T5"]},
-  {"id": "edu-cep", "s": "edu", "n": "Conseiller en évolution professionnelle", "isco": "2423", "map": "ESCO", "f": ["P2", "R3", "T1", "T9"]},
-  {"id": "edu-rp", "s": "edu", "n": "Responsable pédagogique", "isco": "2351", "map": "ESCO", "f": ["P1", "P2", "R3", "T6"]}
+  {"id": "edu-formateur", "s": "edu", "n": "Formateur professionnel", "rome": "K2111", "isco": "2424", "map": "ESCO", "f": ["P1", "P2", "T1", "T2"]},
+  {"id": "edu-ec", "s": "edu", "n": "Enseignant-chercheur en école d'ingénieurs", "rome": "K2108", "isco": "2310", "map": "ESCO", "f": ["P1", "P2", "T2", "T5"]},
+  {"id": "edu-cep", "s": "edu", "n": "Conseiller en évolution professionnelle", "rome": "K1801", "isco": "2423", "map": "ESCO", "f": ["P2", "R3", "T1", "T9"]},
+  {"id": "edu-rp", "s": "edu", "n": "Responsable pédagogique", "rome": "K2102", "isco": "2351", "map": "ESCO", "f": ["P1", "P2", "R3", "T6"]}
 ];
 
 /* Formations : id, nom, secteurs ("all" = tous), durée (h), niveau, objectif, programme, axes travaillés */

@@ -246,6 +246,32 @@ function blocSourceOIT(code) {
     Traduction des tâches : adaptation réalisée par ENGINEERSKILLS IA, non revue ni approuvée par l'OIT.
     <a href="#/methodologie">Méthodologie</a></div>`;
 }
+function blocRome(m) {
+  const r = ROME[m.rome];
+  if (!r) return "";
+  const lien = (txt) => { const c = txt.slice(0, 5), x = METIERS.find((y) => y.rome === c && y.id !== m.id); return x ? `<a href="#/metier/${x.id}">${esc(txt)}</a>` : esc(txt); };
+  const tags = [r.tn ? `<span class="tag">Métier de la transition numérique</span>` : "", r.te && r.te !== "Emploi Blanc" ? `<span class="tag hum">${esc(r.te)}</span>` : ""].join(" ");
+  return `<div class="carte" style="margin-bottom:32px">
+    <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start">
+      <div><p class="small muted" style="margin:0 0 4px">Fiche métier française · ROME 4.0 · France Travail</p>
+        <h3 style="margin:0 0 6px">${m.rome} — ${esc(r.i)}</h3>${tags}</div>
+      <a class="btn btn-clair btn-petit" href="https://candidat.francetravail.fr/offres/recherche?rome=${m.rome}" target="_blank" rel="noopener">Voir les offres d'emploi (France Travail)</a>
+    </div>
+    <p style="margin-top:14px">${esc(r.d)}</p>
+    <div class="grille g2" style="align-items:start">
+      <div><h4 class="small" style="text-transform:uppercase;letter-spacing:.04em;color:var(--gris)">Compétences clés (savoir-faire)</h4>
+        <ul class="small" style="padding-left:18px;margin:0">${r.sf.map((x) => `<li style="margin-bottom:4px">${esc(x[1])}${x[2] && !r.sf.every((y) => y[2]) ? ` <span class="tag" style="font-size:.7rem">cœur de métier</span>` : ""}</li>`).join("")}</ul>
+        ${r.nsf > r.sf.length ? `<p class="small muted">+ ${r.nsf - r.sf.length} autres savoir-faire dans la fiche ROME.</p>` : ""}</div>
+      <div>
+        ${r.sv.length ? `<h4 class="small" style="text-transform:uppercase;letter-spacing:.04em;color:var(--gris)">Savoirs</h4><p class="small">${r.sv.map(esc).join(" · ")}</p>` : ""}
+        ${r.se.length ? `<h4 class="small" style="text-transform:uppercase;letter-spacing:.04em;color:var(--gris)">Savoir-être professionnels</h4><p class="small">${r.se.map(esc).join(" · ")}</p>` : ""}
+        ${r.cert.length ? `<h4 class="small" style="text-transform:uppercase;letter-spacing:.04em;color:var(--gris)">Diplômes et certifications cités</h4><ul class="small" style="padding-left:18px;margin:0">${r.cert.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
+        ${r.mob.length ? `<h4 class="small" style="text-transform:uppercase;letter-spacing:.04em;color:var(--gris);margin-top:14px">Passerelles vers d'autres métiers</h4><ul class="small" style="padding-left:18px;margin:0">${r.mob.map((x) => `<li>${lien(x)}</li>`).join("")}</ul>` : ""}
+      </div>
+    </div>
+    <p class="small muted" style="margin:14px 0 0">Appellations : ${r.ap.map(esc).join(" · ")}${r.nap > r.ap.length ? ` (+ ${r.nap - r.ap.length})` : ""}. Source : ROME 4.0, France Travail, version 63 (décembre 2026), Licence Ouverte 2.0.</p>
+  </div>`;
+}
 function pageMetier(id) {
   const m = metier(id);
   if (!m) return pageIntrouvable();
@@ -261,7 +287,8 @@ function pageMetier(id) {
       <div class="icone" style="width:64px;height:64px;margin:0">${ico(s.icone)}</div>
       <div style="flex:1;min-width:240px"><h2 style="margin-bottom:6px">${esc(m.n)}</h2>
         <span class="tag ${gr.cls}">${gr.label}</span> <span class="muted small">· ${esc(s.nom)}</span>
-        <p class="small muted" style="margin:8px 0 0">Groupe international : <a href="#/citp/${m.isco}">CITP-08 ${m.isco} — ${esc(m.oit.fr)}</a>
+        <p class="small muted" style="margin:8px 0 0">Fiche française : ROME ${m.rome}${ROME[m.rome] ? " — " + esc(ROME[m.rome].i) : ""}</p>
+        <p class="small muted" style="margin:2px 0 0">Groupe international : <a href="#/citp/${m.isco}">CITP-08 ${m.isco} — ${esc(m.oit.fr)}</a>
           · correspondance ${m.map === "ESCO" ? "établie à partir de la classification ESCO" : "établie manuellement"}</p></div>
       <div style="min-width:200px"><p class="small muted" style="margin:0">Exposition à l'IA générative (OIT)</p>
         <div class="score-gros">${e}<span class="small muted">/100</span></div>${jauge(e, barreDe(gr.cls))}</div>
@@ -288,6 +315,7 @@ function pageMetier(id) {
       </div>
     </div>
 
+    ${blocRome(m)}
     <h3>Formations recommandées</h3>
     <p class="small muted">Catalogue indicatif ENGINEERSKILLS IA, en cours de rattachement aux certifications reconnues.</p>
     <div class="grille g2" style="margin-bottom:32px">${m.f.map((fid) => carteFormation(formation(fid))).join("")}</div>
@@ -684,7 +712,7 @@ function rechercher(q) {
   const ok = (txt) => { const t = norm(txt); return mots.length && mots.every((w) => t.includes(w)); };
   return {
     secteurs: SECTEURS.filter((s) => ok(s.nom)),
-    metiers: METIERS.filter((m) => ok(m.n + " " + secteur(m.s).nom + " " + m.t.map((t) => t[0]).join(" "))),
+    metiers: METIERS.filter((m) => ok(m.n + " " + secteur(m.s).nom + " " + m.rome + " " + (ROME[m.rome] ? ROME[m.rome].i + " " + ROME[m.rome].ap.join(" ") : "") + " " + m.t.map((t) => t[0]).join(" "))),
     formations: FORMATIONS.filter((f) => ok(f.n + " " + f.o + " " + f.p.join(" ")))
   };
 }
@@ -717,7 +745,7 @@ function pageRecherche(q) {
 function pageMethodologie() {
   return `<section class="page"><div class="wrap" style="max-width:820px">
     <h2>Méthodologie et sources</h2>
-    <p class="muted">Version 2.0 — décembre 2026</p>
+    <p class="muted">Version 2.1 — décembre 2026</p>
     <h3>1. Une analyse par tâche, issue de l'OIT</h3>
     <p>Un métier est rarement remplacé en bloc : ce sont ses tâches qui évoluent. Les scores affichés proviennent de l'<strong>indice mondial d'exposition des métiers à l'IA générative</strong> publié par l'Organisation internationale du travail en 2025. L'OIT y attribue à chaque tâche de la classification internationale des professions (CITP-08, en anglais ISCO-08) un score de 0 (la tâche ne peut pas être réalisée par l'IA générative actuelle) à 1 (elle pourrait l'être entièrement). Ces scores combinent une enquête auprès de travailleurs, l'avis d'experts internationaux et des prédictions de modèles d'IA.</p>
     <p>Sur ce site, les scores sont multipliés par 100. Le score d'un métier est la moyenne des scores de ses tâches, telle que publiée par l'OIT.</p>
@@ -734,15 +762,18 @@ function pageMethodologie() {
     <h3>3. Des métiers français aux groupes internationaux</h3>
     <p>Chaque métier détaillé sur le site est rattaché à un groupe CITP-08. La correspondance est établie à partir de la classification européenne <strong>ESCO</strong>, qui associe chaque profession à un groupe CITP-08. Lorsque ESCO ne proposait pas de correspondance pertinente, le rattachement a été fait manuellement ; c'est indiqué sur la fiche du métier. Les intitulés français des 427 groupes proviennent d'ESCO.</p>
     <p><strong>Limite :</strong> un groupe CITP-08 rassemble plusieurs métiers proches. Ses tâches de référence décrivent le groupe et peuvent ne pas toutes correspondre à un poste précis.</p>
-    <h3>4. Diagnostic et score d'employabilité</h3>
+    <h3>4. Les fiches métiers françaises (ROME 4.0)</h3>
+    <p>Chaque métier détaillé est aussi rattaché à une fiche du <strong>Répertoire opérationnel des métiers et des emplois (ROME 4.0)</strong> de France Travail : définition, compétences, savoirs, diplômes cités, passerelles vers d'autres métiers, et repérage des métiers de la transition numérique et écologique. Le rattachement à une fiche ROME a été fait manuellement, en cherchant l'appellation la plus proche.</p>
+    <h3>5. Diagnostic et score d'employabilité</h3>
     <p>Dans le diagnostic, l'exposition est la moyenne des scores OIT des tâches, pondérée par le temps que la personne y consacre. Score d'employabilité = 45 % × (100 − exposition) + 55 % × compétences de résilience. Les compétences de résilience sont la moyenne pondérée de six axes auto-évalués. Cette formule est propre à ENGINEERSKILLS IA ; elle ne provient pas de l'OIT.</p>
-    <h3>5. Formations</h3>
-    <p>Le catalogue de formations est indicatif. Son rattachement aux certifications reconnues (RNCP, Répertoire spécifique) et aux fiches métiers ROME 4.0 de France Travail est en cours.</p>
-    <h3>6. Ce que les scores ne disent pas</h3>
+    <h3>6. Formations</h3>
+    <p>Le catalogue de formations est indicatif. Les diplômes et certifications cités par les fiches ROME sont affichés sur chaque fiche métier ; le rattachement du catalogue aux certifications enregistrées (RNCP, Répertoire spécifique) est en cours.</p>
+    <h3>7. Ce que les scores ne disent pas</h3>
     <p>Les scores mesurent un <strong>potentiel technique</strong>, pas une prévision de pertes d'emplois. L'adoption réelle dépend des coûts, de la réglementation, de l'organisation du travail et des choix des entreprises. Selon l'OIT, la plupart des emplois exposés seront transformés plutôt que supprimés.</p>
-    <h3>7. Sources et licences</h3>
+    <h3>8. Sources et licences</h3>
     <ul>
       <li>Gmyrek, P., Berg, J., Kamiński, K., Konopczyński, F., Ładna, A., Nafradi, B., Rosłaniec, K., Troszyński, M. (2025). <em>Generative AI and Jobs: A Refined Global Index of Occupational Exposure</em>. ILO Working Paper 140. Genève : Bureau international du Travail. © OIT. <a href="https://doi.org/10.54394/HETP0387" target="_blank" rel="noopener">doi.org/10.54394/HETP0387</a> — licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>. Données : <a href="https://github.com/pgmyrek/2025_GenAI_scores_ISCO08" target="_blank" rel="noopener">dépôt des auteurs</a>.</li>
+      <li>France Travail — Répertoire opérationnel des métiers et des emplois (ROME 4.0), version 63, décembre 2026, Licence Ouverte 2.0. <a href="https://www.data.gouv.fr/datasets/repertoire-operationnel-des-metiers-et-des-emplois-rome" target="_blank" rel="noopener">data.gouv.fr</a></li>
       <li>ESCO — classification européenne des aptitudes, compétences, certifications et professions, Commission européenne. <a href="https://esco.ec.europa.eu/fr" target="_blank" rel="noopener">esco.ec.europa.eu</a></li>
     </ul>
     <div class="alerte"><strong>Avertissement (adaptation).</strong> Ce site est une adaptation d'une œuvre protégée par le droit d'auteur de l'Organisation internationale du Travail (OIT). Cette adaptation n'a pas été préparée, revue ni approuvée par l'OIT et ne doit pas être considérée comme une adaptation officielle de l'OIT. L'OIT décline toute responsabilité quant à son contenu et à son exactitude. La responsabilité en incombe uniquement à l'auteur de l'adaptation. Les tâches en français sont une traduction non officielle ; le texte original anglais est affiché sous chaque tâche.</div>
