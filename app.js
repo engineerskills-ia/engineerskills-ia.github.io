@@ -147,50 +147,43 @@ function optionsSecteurs(sel, tous = true) {
 /* ---------- Accueil ---------- */
 function pageAccueil() {
   const tries = [...METIERS].sort((a, b) => expo(b) - expo(a));
+  const profil = (href, icone, titre, texte, bouton, principal) => `<a class="carte cliquable" href="${href}" style="text-decoration:none">
+      <div class="icone">${ico(icone)}</div><h3>${titre}</h3><p class="muted small">${texte}</p>
+      <span class="btn ${principal ? "btn-rouge" : "btn-clair"} btn-petit">${bouton}</span></a>`;
   return `<section class="page"><div class="wrap">
     <div class="hero">
-      <p class="tag" style="margin-bottom:18px">Observatoire des compétences face à l'IA</p>
-      <h1>Quels métiers l'IA transforme-t-elle,<br><span>et comment s'y préparer ?</span></h1>
-      <p class="lead">Mesurez l'exposition de chaque métier à l'automatisation, tâche par tâche, et trouvez les formations adaptées à votre secteur. Pour les étudiants, les professionnels, les entreprises et les écoles.</p>
+      <p class="tag" style="margin-bottom:18px">Référentiel des métiers et des compétences face à l'IA</p>
+      <h1>Tous les métiers de France,<br><span>face à l'intelligence artificielle</span></h1>
+      <p class="lead">Explorez les 1 923 fiches métiers du répertoire officiel, leur niveau d'accès, leurs secteurs et leur exposition à l'IA générative. Pour s'orienter, se reconvertir, recruter ou adapter une formation.</p>
       <form class="recherche" data-form="recherche" role="search">
-        ${ico("search")}
-        <label for="q" class="sr-only">Rechercher</label>
-        <input id="q" type="search" placeholder="Un métier, une tâche, une compétence… ex. maintenance, comptable, BIM" autocomplete="off">
+        ${ico("search")}<label for="q" class="sr-only">Rechercher</label>
+        <input id="q" type="search" placeholder="Un métier, une compétence, un code ROME… ex. soudeur, comptable, BIM" autocomplete="off">
       </form>
-      <div class="suggestions">
-        ${["Maintenance", "Comptable", "BIM", "Recrutement", "Bilan carbone", "Développeur"].map((s) => `<button data-act="chercher" data-arg="${s}">${s}</button>`).join("")}
-      </div>
+      <div class="suggestions">${["Maintenance", "Infirmier", "Comptable", "BIM", "Logistique", "Data"].map((s) => `<button data-act="chercher" data-arg="${s}">${s}</button>`).join("")}</div>
     </div>
 
-    <div class="grille g3" style="margin-bottom:48px">
-      <a class="carte cliquable" href="#/diagnostic" style="text-decoration:none">
-        <div class="icone">${ico("user")}</div><h3>Étudiants et professionnels</h3>
-        <p class="muted small">Évaluez votre exposition, obtenez votre score d'employabilité et un parcours de formation personnalisé.</p>
-        <span class="btn btn-rouge btn-petit">Faire mon diagnostic</span></a>
-      <a class="carte cliquable" href="#/entreprise" style="text-decoration:none">
-        <div class="icone">${ico("building")}</div><h3>Entreprises</h3>
-        <p class="muted small">Cartographiez l'exposition de vos métiers et chiffrez votre plan de formation.</p>
-        <span class="btn btn-clair btn-petit">Analyser mes métiers</span></a>
-      <a class="carte cliquable" href="#/ecole" style="text-decoration:none">
-        <div class="icone">${ico("school")}</div><h3>Écoles et formateurs</h3>
-        <p class="muted small">Repérez les parties d'un programme à faire évoluer et les modules à ajouter.</p>
-        <span class="btn btn-clair btn-petit">Auditer un programme</span></a>
+    <h2 style="font-size:1.3rem;margin-bottom:14px">Vous êtes…</h2>
+    <div class="grille g4" style="margin-bottom:40px">
+      ${profil("#/orientation", "school", "Élève ou étudiant", "Trouvez des métiers selon vos centres d'intérêt et votre niveau d'études, en tenant compte de l'IA.", "S'orienter", true)}
+      ${profil("#/reconversion", "user", "En reconversion", "Partez de votre métier actuel et découvrez des passerelles réalistes, moins exposées à l'IA.", "Se reconvertir", true)}
+      ${profil("#/secteurs", "building", "Entreprise ou branche", "Positionnez votre secteur, mesurez l'exposition de vos métiers et chiffrez vos besoins de formation.", "Voir les secteurs")}
+      ${profil("#/ecole", "book", "École ou conseiller", "Orientez vos publics et repérez les compétences à faire évoluer dans vos programmes.", "Espace écoles")}
     </div>
 
-    <div class="grille g4 chiffres" style="margin-bottom:48px">
-      <div class="carte"><strong>${SECTEURS.length}</strong><span class="small muted">secteurs d'activité</span></div>
-      <div class="carte"><strong>${METIERS.length}</strong><span class="small muted">métiers analysés</span></div>
-      <div class="carte"><strong>427</strong><span class="small muted">groupes de métiers dans le monde (OIT)</span></div>
-      <div class="carte"><strong>${FORMATIONS.length}</strong><span class="small muted">formations au catalogue</span></div>
+    <div class="grille g4 chiffres" style="margin-bottom:40px">
+      <a class="carte cliquable" href="#/metiers" style="text-decoration:none"><strong>1 923</strong><span class="small muted">fiches métiers françaises (ROME 4.0)</span></a>
+      <a class="carte cliquable" href="#/secteurs" style="text-decoration:none"><strong>35</strong><span class="small muted">secteurs d'activité</span></a>
+      <a class="carte cliquable" href="#/monde" style="text-decoration:none"><strong>427</strong><span class="small muted">groupes de métiers dans le monde (OIT)</span></a>
+      <a class="carte cliquable" href="#/observatoire" style="text-decoration:none"><strong>${METIERS.length}</strong><span class="small muted">analyses détaillées tâche par tâche</span></a>
     </div>
 
-    <div class="grille g2">
-      <div class="carte"><h3>Métiers les plus exposés</h3>
+    <div class="grille g2" style="margin-bottom:12px">
+      <div class="carte"><h3>Analyses détaillées : les plus exposés</h3>
         ${tries.slice(0, 5).map((m) => ligneClassement(m)).join("")}</div>
-      <div class="carte"><h3>Métiers les moins exposés</h3>
+      <div class="carte"><h3>Analyses détaillées : les moins exposés</h3>
         ${tries.slice(-5).reverse().map((m) => ligneClassement(m)).join("")}</div>
     </div>
-    <p class="small muted" style="margin-top:14px">Scores de 0 à 100 issus de l'indice mondial de l'OIT (2025). <a href="#/methodologie">Méthodologie et sources</a> · <a href="#/monde">Observatoire mondial</a></p>
+    <p class="small muted">Scores de 0 à 100 issus de l'indice mondial de l'OIT (2025). <a href="#/methodologie">Méthodologie et sources</a></p>
   </div></section>`;
 }
 function ligneClassement(m) {
@@ -724,20 +717,27 @@ function resultatsMonde(q) {
     if (z && r.length) z.innerHTML = `<h3 style="margin-top:24px">Groupes de métiers dans le monde (CITP-08)</h3><div class="grille g3">${r.slice(0, 12).map(carteCitp).join("")}</div>`;
   }).catch(() => {});
 }
+function resultatsRome(q) {
+  chargerRep().then(() => {
+    const r = rechercherFiches(q, 12), z = $("#r-rome");
+    if (z) z.innerHTML = r.length ? `<h3 style="margin-top:24px">Répertoire des métiers (France)</h3><div class="grille g3">${r.map((o) => carteFiche(o)).join("")}</div><p class="small"><a href="#/metiers" data-act="voir-rep" data-arg="${esc(q)}">Voir tous les résultats dans le répertoire</a></p>` : "";
+  }).catch(() => {});
+}
 function pageRecherche(q) {
-  setTimeout(() => resultatsMonde(q), 0);
+  setTimeout(() => { resultatsRome(q); resultatsMonde(q); }, 0);
   const r = rechercher(q);
   const total = r.secteurs.length + r.metiers.length + r.formations.length;
   return `<section class="page"><div class="wrap">
     <form class="recherche" data-form="recherche" role="search" style="margin:0 0 28px">
       ${ico("search")}<label for="q" class="sr-only">Rechercher</label>
       <input id="q" type="search" value="${esc(q)}" autocomplete="off"></form>
-    <h2>${total} résultat(s) pour « ${esc(q)} »</h2>
+    <h2>Résultats pour « ${esc(q)} »</h2>
+    <div id="r-rome"></div>
     ${r.secteurs.length ? `<h3 style="margin-top:24px">Secteurs</h3><div class="choix">${r.secteurs.map((s) => `<button data-act="aller" data-arg="#/observatoire/${s.id}">${esc(s.nom)}</button>`).join("")}</div>` : ""}
-    ${r.metiers.length ? `<h3 style="margin-top:24px">Métiers</h3><div class="grille g3">${r.metiers.map(carteMetier).join("")}</div>` : ""}
+    ${r.metiers.length ? `<h3 style="margin-top:24px">Analyses détaillées</h3><div class="grille g3">${r.metiers.map(carteMetier).join("")}</div>` : ""}
     ${r.formations.length ? `<h3 style="margin-top:24px">Formations</h3><div class="grille g3">${r.formations.map((f) => carteFormation(f)).join("")}</div>` : ""}
     <div id="r-monde"></div>
-    ${total ? "" : `<p class="muted">Aucun résultat parmi les métiers détaillés. Essayez un mot plus simple (ex. « maintenance », « chiffrage », « données ») ou parcourez l'<a href="#/observatoire">observatoire</a>.</p>`}
+    ${total ? "" : `<p class="muted small">Aucun résultat parmi les analyses détaillées. Essayez un mot plus simple (ex. « maintenance », « chiffrage », « données ») ou parcourez l'<a href="#/observatoire">observatoire</a>.</p>`}
   </div></section>`;
 }
 
@@ -745,7 +745,7 @@ function pageRecherche(q) {
 function pageMethodologie() {
   return `<section class="page"><div class="wrap" style="max-width:820px">
     <h2>Méthodologie et sources</h2>
-    <p class="muted">Version 2.1 — décembre 2026</p>
+    <p class="muted">Version 3.0 — décembre 2026</p>
     <h3>1. Une analyse par tâche, issue de l'OIT</h3>
     <p>Un métier est rarement remplacé en bloc : ce sont ses tâches qui évoluent. Les scores affichés proviennent de l'<strong>indice mondial d'exposition des métiers à l'IA générative</strong> publié par l'Organisation internationale du travail en 2025. L'OIT y attribue à chaque tâche de la classification internationale des professions (CITP-08, en anglais ISCO-08) un score de 0 (la tâche ne peut pas être réalisée par l'IA générative actuelle) à 1 (elle pourrait l'être entièrement). Ces scores combinent une enquête auprès de travailleurs, l'avis d'experts internationaux et des prédictions de modèles d'IA.</p>
     <p>Sur ce site, les scores sont multipliés par 100. Le score d'un métier est la moyenne des scores de ses tâches, telle que publiée par l'OIT.</p>
@@ -762,15 +762,22 @@ function pageMethodologie() {
     <h3>3. Des métiers français aux groupes internationaux</h3>
     <p>Chaque métier détaillé sur le site est rattaché à un groupe CITP-08. La correspondance est établie à partir de la classification européenne <strong>ESCO</strong>, qui associe chaque profession à un groupe CITP-08. Lorsque ESCO ne proposait pas de correspondance pertinente, le rattachement a été fait manuellement ; c'est indiqué sur la fiche du métier. Les intitulés français des 427 groupes proviennent d'ESCO.</p>
     <p><strong>Limite :</strong> un groupe CITP-08 rassemble plusieurs métiers proches. Ses tâches de référence décrivent le groupe et peuvent ne pas toutes correspondre à un poste précis.</p>
-    <h3>4. Les fiches métiers françaises (ROME 4.0)</h3>
+    <h3>4. Le répertoire complet des métiers de France</h3>
+    <p>Le répertoire reprend les <strong>1 923 fiches du ROME 4.0</strong> (version 63), organisées en 14 grands domaines et 110 domaines professionnels, avec les 35 secteurs d'activité et les 30 centres d'intérêt définis par France Travail.</p>
+    <ul>
+      <li><strong>Niveau d'accès :</strong> le ROME ne fournit pas de niveau d'études structuré. Le niveau affiché est déduit automatiquement du texte « accès au métier » de chaque fiche (CAP, Bac, BTS, licence, master, doctorat…), en retenant le plus bas niveau mentionné. Il est indicatif : le texte complet est toujours affiché sur la fiche.</li>
+      <li><strong>Exposition à l'IA :</strong> chaque fiche est rattachée à un groupe CITP-08 de l'OIT. Pour les 54 métiers des analyses détaillées, le rattachement est vérifié manuellement. Pour les autres, il est automatique : l'intitulé de la fiche est recherché dans la classification européenne ESCO, qui donne le groupe CITP-08 correspondant. Quand ESCO ne propose rien d'exploitable, le groupe le plus fréquent du même domaine professionnel est utilisé (rattachement « approché », signalé sur la fiche).</li>
+      <li><strong>Passerelles :</strong> les mobilités professionnelles proposées par France Travail, complétées par les métiers qui partagent le plus de compétences et de savoirs (indice de similarité entre les listes de compétences des fiches).</li>
+    </ul>
+    <h3>5. Les fiches métiers françaises (ROME 4.0)</h3>
     <p>Chaque métier détaillé est aussi rattaché à une fiche du <strong>Répertoire opérationnel des métiers et des emplois (ROME 4.0)</strong> de France Travail : définition, compétences, savoirs, diplômes cités, passerelles vers d'autres métiers, et repérage des métiers de la transition numérique et écologique. Le rattachement à une fiche ROME a été fait manuellement, en cherchant l'appellation la plus proche.</p>
-    <h3>5. Diagnostic et score d'employabilité</h3>
+    <h3>6. Diagnostic et score d'employabilité</h3>
     <p>Dans le diagnostic, l'exposition est la moyenne des scores OIT des tâches, pondérée par le temps que la personne y consacre. Score d'employabilité = 45 % × (100 − exposition) + 55 % × compétences de résilience. Les compétences de résilience sont la moyenne pondérée de six axes auto-évalués. Cette formule est propre à ENGINEERSKILLS IA ; elle ne provient pas de l'OIT.</p>
-    <h3>6. Formations</h3>
+    <h3>7. Formations</h3>
     <p>Le catalogue de formations est indicatif. Les diplômes et certifications cités par les fiches ROME sont affichés sur chaque fiche métier ; le rattachement du catalogue aux certifications enregistrées (RNCP, Répertoire spécifique) est en cours.</p>
-    <h3>7. Ce que les scores ne disent pas</h3>
+    <h3>8. Ce que les scores ne disent pas</h3>
     <p>Les scores mesurent un <strong>potentiel technique</strong>, pas une prévision de pertes d'emplois. L'adoption réelle dépend des coûts, de la réglementation, de l'organisation du travail et des choix des entreprises. Selon l'OIT, la plupart des emplois exposés seront transformés plutôt que supprimés.</p>
-    <h3>8. Sources et licences</h3>
+    <h3>9. Sources et licences</h3>
     <ul>
       <li>Gmyrek, P., Berg, J., Kamiński, K., Konopczyński, F., Ładna, A., Nafradi, B., Rosłaniec, K., Troszyński, M. (2025). <em>Generative AI and Jobs: A Refined Global Index of Occupational Exposure</em>. ILO Working Paper 140. Genève : Bureau international du Travail. © OIT. <a href="https://doi.org/10.54394/HETP0387" target="_blank" rel="noopener">doi.org/10.54394/HETP0387</a> — licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>. Données : <a href="https://github.com/pgmyrek/2025_GenAI_scores_ISCO08" target="_blank" rel="noopener">dépôt des auteurs</a>.</li>
       <li>France Travail — Répertoire opérationnel des métiers et des emplois (ROME 4.0), version 63, décembre 2026, Licence Ouverte 2.0. <a href="https://www.data.gouv.fr/datasets/repertoire-operationnel-des-metiers-et-des-emplois-rome" target="_blank" rel="noopener">data.gouv.fr</a></li>
@@ -803,19 +810,24 @@ function pageIntrouvable() {
 /* =====================================================================
    NAVIGATION
    ===================================================================== */
+let dernierePage = "";
 function routeur() {
+  if (location.hash !== dernierePage) filtreSecteurNv = "";
+  dernierePage = location.hash;
   const brut = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
   const [page, arg] = [brut.split("/")[0], brut.split("/").slice(1).join("/")];
   const pages = {
     "": () => pageAccueil(), observatoire: () => pageObservatoire(arg), metier: () => pageMetier(arg),
     diagnostic: () => pageDiagnostic(arg), entreprise: pageEntreprise, ecole: pageEcole,
-    formations: pageFormations, recherche: () => pageRecherche(arg), monde: pageMonde, citp: () => pageCitp(arg), methodologie: pageMethodologie, mentions: pageMentions
+    formations: pageFormations, recherche: () => pageRecherche(arg), monde: pageMonde, citp: () => pageCitp(arg),
+    metiers: pageMetiers, fiche: () => pageFiche(arg), secteurs: pageSecteurs, secteur: () => pageSecteur(arg),
+    orientation: pageOrientation, reconversion: () => pageReconversion(arg), methodologie: pageMethodologie, mentions: pageMentions
   };
   $("#contenu").innerHTML = (pages[page] || pageIntrouvable)();
-  const actif = page === "metier" ? "observatoire" : page === "citp" ? "monde" : page;
+  const actif = { metier: "metiers", observatoire: "metiers", fiche: "metiers", citp: "metiers", monde: "metiers", secteur: "secteurs" }[page] || page;
   $$("#menu a").forEach((a) => a.classList.toggle("actif", a.dataset.r === actif));
   $("#menu").classList.remove("ouvert"); $("#burger").setAttribute("aria-expanded", "false");
-  const titres = { observatoire: "Observatoire", metier: metier(arg)?.n, diagnostic: "Mon diagnostic", entreprise: "Entreprises", ecole: "Écoles", formations: "Formations", recherche: "Recherche", monde: "Observatoire mondial", citp: "Groupe " + arg, methodologie: "Méthodologie", mentions: "Mentions légales" };
+  const titres = { observatoire: "Observatoire", metier: metier(arg)?.n, diagnostic: "Mon diagnostic", entreprise: "Entreprises", ecole: "Écoles", formations: "Formations", recherche: "Recherche", monde: "Observatoire mondial", citp: "Groupe " + arg, metiers: "Répertoire des métiers", fiche: (REP && REP.par[arg] ? REP.par[arg].court : "Fiche " + arg), secteurs: "Secteurs d'activité", secteur: "Secteur", orientation: "S'orienter", reconversion: "Se reconvertir", methodologie: "Méthodologie", mentions: "Mentions légales" };
   document.title = (titres[page] ? titres[page] + " — " : "") + "ENGINEERSKILLS IA";
 }
 function rendre() { const y = window.scrollY; routeur(); window.scrollTo(0, y); }
@@ -833,6 +845,13 @@ document.addEventListener("click", (ev) => {
     case "chercher": aller("#/recherche/" + encodeURIComponent(arg)); break;
     case "formation": ficheFormation(arg); break;
     case "imprimer": window.print(); break;
+    case "r-plus": filtresRep.n += 30; rafraichirRep(); break;
+    case "r-reset": filtresRep = { q: "", gd: "", sec: "", nv: "", ex: "", tr: "", n: 30 }; rendre(); break;
+    case "voir-rep": filtresRep = { q: arg, gd: "", sec: "", nv: "", ex: "", tr: "", n: 30 }; aller("#/metiers"); break;
+    case "o-nv": orient.nv = arg; orient.n = 30; memoire.ecrire("orient", orient); rendre(); break;
+    case "o-int": { const i = Number(arg); orient.ints = orient.ints.includes(i) ? orient.ints.filter((x) => x !== i) : [...orient.ints, i]; orient.n = 30; memoire.ecrire("orient", orient); rendre(); break; }
+    case "o-plus": orient.n += 30; rendre(); break;
+    case "o-reset": orient = { nv: "", ints: [], sec: "", pref: "expo", n: 30 }; memoire.ecrire("orient", orient); rendre(); break;
     case "diag-metier": diag.metier = arg; diag.secteur = metier(arg).s; diag.temps = {}; diag.etape = 2; memoire.ecrire("diag", diag); aller("#/diagnostic"); break;
     case "diag-temps": { const [i, k] = arg.split(":").map(Number); diag.temps[i] = k; memoire.ecrire("diag", diag); rendre(); break; }
     case "diag-etape": diag.etape = Number(arg); memoire.ecrire("diag", diag); aller("#/diagnostic"); break;
@@ -870,6 +889,12 @@ document.addEventListener("change", (ev) => {
   }
   if (c === "f-s") { filtresF.s = el.value; rafraichirFormations(); }
   if (c === "m-gg") { filtresMonde.gg = el.value; rafraichirMonde(); }
+  if (["r-gd", "r-sec", "r-nv", "r-ex", "r-tr"].includes(c)) { filtresRep[c.slice(2)] = el.value; filtresRep.n = 30; rafraichirRep(); }
+  if (c === "s-nv") { filtreSecteurNv = el.value; rendre(); }
+  if (c === "o-sec") { orient.sec = el.value; orient.n = 30; memoire.ecrire("orient", orient); rendre(); }
+  if (c === "o-pref") { orient.pref = el.value; memoire.ecrire("orient", orient); rendre(); }
+  if (c === "rc-moins") { reconv.seulMoins = el.checked; rendre(); }
+  if (c === "rc-niveau") { reconv.niveau = el.checked; rendre(); }
   if (c === "m-tri") { filtresMonde.tri = el.value; rafraichirMonde(); }
   if (c === "f-l") { filtresF.l = el.value; rafraichirFormations(); }
 });
@@ -878,6 +903,8 @@ document.addEventListener("input", (ev) => {
   if (c === "diag-axe") { diag.axes[el.dataset.arg] = Number(el.value); $("#val-" + el.dataset.arg).textContent = el.value; memoire.ecrire("diag", diag); }
   if (c === "f-q") { filtresF.q = el.value; rafraichirFormations(); }
   if (c === "m-q") { filtresMonde.q = el.value; rafraichirMonde(); }
+  if (c === "r-q") { filtresRep.q = el.value; filtresRep.n = 30; rafraichirRep(); }
+  if (c === "rc-q") { reconv.q = el.value; $("#rc-res").innerHTML = listeChoixReconv(rechercherFiches(el.value, 12)); }
 });
 document.addEventListener("submit", (ev) => {
   const f = ev.target.closest("[data-form]");
