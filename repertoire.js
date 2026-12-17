@@ -23,7 +23,7 @@ const DETAILS = {};
 
 function chargerRep() {
   if (REP) return Promise.resolve(REP);
-  if (!chargementRep) chargementRep = fetch("repertoire.json?v=1").then((r) => r.json()).then((d) => {
+  if (!chargementRep) chargementRep = fetch("repertoire.json?v=2").then((r) => r.json()).then((d) => {
     const liste = d.f.map((x) => ({
       c: x[0], i: x[1], dom: x[2], nv: x[3], isco: x[4], m: x[5], g: x[6], tn: !!x[7], te: x[8],
       sec: x[9], int: x[10], ap: x[11], mob: x[12], sim: x[13], esco: x[14]
@@ -38,7 +38,7 @@ function chargerRep() {
 function chargerDetail(code) {
   const g = code[0];
   if (DETAILS[g]) return Promise.resolve(DETAILS[g][code]);
-  return fetch(`fiches/${g}.json?v=1`).then((r) => r.json()).then((d) => { DETAILS[g] = d; return d[code]; });
+  return fetch(`fiches/${g}.json?v=2`).then((r) => r.json()).then((d) => { DETAILS[g] = d; return d[code]; });
 }
 /* Affiche « chargement » puis relance l'affichage une fois les données prêtes */
 function attendre(promesse, prefixe) {
@@ -259,7 +259,7 @@ function pageOrientation() {
       <label>1. Niveau d'études visé</label>
       <div class="choix" style="margin-bottom:18px"><button class="${o.nv === "" ? "on" : ""}" data-act="o-nv" data-arg="">Tous</button>${NIVEAUX_ORDRE.map((n) => `<button class="${String(n) === o.nv ? "on" : ""}" data-act="o-nv" data-arg="${n}">${NIVEAUX[n]}</button>`).join("")}</div>
       <label>2. Ce qui vous attire (plusieurs choix possibles)</label>
-      <div class="choix" style="margin-bottom:18px">${REP.interets.map((i) => `<button class="${o.ints.includes(i.id) ? "on" : ""}" data-act="o-int" data-arg="${i.id}" title="${esc(i.d)}">${esc(i.n.replace(/^J'ai envie de |^Je veux |^J'aime /, ""))}</button>`).join("")}</div>
+      <div class="choix" style="margin-bottom:18px">${REP.interets.map((i) => `<button class="${o.ints.includes(i.id) ? "on" : ""}" data-act="o-int" data-arg="${i.id}" title="${esc(i.d)}">${esc(i.n)}</button>`).join("")}</div>
       <div class="grille g2">
         <div><label for="o-sec">3. Un secteur en particulier ? (facultatif)</label><select id="o-sec" data-change="o-sec"><option value="">Tous les secteurs</option>${REP.secteurs.map((s) => `<option value="${s.id}" ${String(s.id) === o.sec ? "selected" : ""}>${esc(s.n)}</option>`).join("")}</select></div>
         <div><label for="o-pref">4. Mettre en avant</label><select id="o-pref" data-change="o-pref">
