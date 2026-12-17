@@ -618,15 +618,16 @@ function pageMentions() {
   return `<section class="page"><div class="wrap" style="max-width:820px">
     <h2>Mentions légales et données personnelles</h2>
     <h3>Éditeur</h3>
-    <p>[Nom de l'équipe ou de l'organisme] — Projet 9 « Innovation », CESI École d'ingénieurs.<br>Contact : [adresse email de contact]</p>
+    <p>Site personnel édité à titre non professionnel par un particulier. Conformément à l'article 6 de la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l'économie numérique, les éléments d'identification de l'éditeur ont été communiqués à l'hébergeur.</p>
+    <p>Contact : <a href="https://github.com/engineerskills-ia/engineerskills-ia.github.io/issues" target="_blank" rel="noopener">formulaire de signalement sur GitHub</a>.</p>
     <h3>Hébergement</h3>
     <p>GitHub Pages — GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.</p>
     <h3>Données personnelles</h3>
     <p>Le diagnostic, l'espace entreprise et l'espace école fonctionnent entièrement dans votre navigateur : vos réponses sont conservées uniquement sur votre appareil et ne sont transmises à personne. Aucun cookie publicitaire ni outil de mesure d'audience n'est utilisé.</p>
-    <p>Les demandes d'information envoyées depuis une fiche formation servent uniquement à répondre à la demande. Conformément au RGPD, vous pouvez demander l'accès, la rectification ou la suppression de vos données à l'adresse de contact ci-dessus.</p>
+    <p>Les demandes d'information saisies depuis une fiche formation restent pour l'instant enregistrées sur votre seul appareil (version de démonstration).</p>
     <p><button class="btn btn-clair" data-act="effacer-tout">Effacer toutes mes données de cet appareil</button></p>
     <h3>Contenus</h3>
-    <p>Les scores et recommandations sont fournis à titre indicatif et ne constituent pas un conseil d'orientation ou de recrutement.</p>
+    <p>Les scores et recommandations sont fournis à titre indicatif et ne constituent pas un conseil d'orientation ou de recrutement. Les sources et la méthode sont décrites sur la page <a href="#/methodologie">Méthodologie</a>.</p>
   </div></section>`;
 }
 function pageIntrouvable() {
