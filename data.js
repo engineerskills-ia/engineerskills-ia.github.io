@@ -1,20 +1,17 @@
 /* =====================================================================
-   ENGINEERSKILLS IA — BASE DE DONNÉES
+   ENGINEERSKILLS IA — BASE DE DONNÉES (version 2, sources officielles)
    ---------------------------------------------------------------------
-   Ce fichier contient TOUT le contenu de la plateforme.
-   Pour ajouter un métier, une formation ou un secteur, il suffit de
-   copier une ligne existante et de la modifier. Aucun autre fichier
-   n'a besoin d'être touché.
+   Scores d'exposition : OIT, indice mondial d'exposition des métiers à
+   l'IA générative (Gmyrek et al., 2025, ILO Working Paper 140, licence
+   CC BY 4.0). Score de 0 à 100 = score OIT (0 à 1) × 100.
+   Intitulés français des groupes CITP-08 : classification ESCO
+   (Commission européenne).
+   Les tâches en français sont une adaptation de ENGINEERSKILLS IA
+   (voir la page Méthodologie).
 
-   Score d'exposition d'une tâche (0 à 100) :
-     65 et plus  -> tâche AUTOMATISABLE par l'IA
-     35 à 64     -> tâche AUGMENTÉE (l'humain + l'IA)
-     moins de 35 -> tâche HUMAINE (jugement, relation, geste, responsabilité)
-
-   IMPORTANT : les scores sont des estimations indicatives construites
-   pour la démonstration. Ils doivent être validés et sourcés
-   (OPIIEC, France Travail / ROME, OCDE, OIT, études sectorielles)
-   avant toute utilisation réelle.
+   Pour ajouter un métier : copier une ligne de METIERS, indiquer son
+   code CITP-08 (isco) et ses formations. Les tâches et les scores sont
+   repris automatiquement du groupe OIT correspondant (fichier oit-metiers.js).
    ===================================================================== */
 
 const AXES = [
@@ -41,205 +38,74 @@ const SECTEURS = [
   { id: "edu",  nom: "Éducation & formation",    icone: "book" }
 ];
 
-/* Métiers : id, secteur, nom, tâches [libellé, score 0-100], formations recommandées */
+/* Métiers : id, secteur, nom, code CITP-08 (isco), correspondance (ESCO ou manuelle), formations recommandées */
 const METIERS = [
-  /* ---------- INGÉNIERIE ---------- */
-  { id: "ing-civil", s: "ing", n: "Ingénieur génie civil", t: [
-    ["Calculs de dimensionnement courants", 70], ["Production de plans et maquettes", 65],
-    ["Rédaction de notes techniques", 70], ["Coordination des entreprises sur chantier", 20],
-    ["Arbitrages techniques et responsabilité", 15]], f: ["I1", "B3", "I6", "T2"] },
-  { id: "ing-affaires", s: "ing", n: "Ingénieur d'affaires", t: [
-    ["Veille et prospection", 60], ["Rédaction des offres techniques", 65], ["Chiffrage", 55],
-    ["Négociation client", 15], ["Pilotage contractuel", 30]], f: ["C3", "T9", "I6", "T1"] },
-  { id: "ing-info", s: "ing", n: "Ingénieur informatique", t: [
-    ["Écriture de code standard", 75], ["Tests et débogage", 65], ["Documentation technique", 75],
-    ["Conception d'architecture", 35], ["Échanges avec les métiers", 20]], f: ["N1", "N2", "I5", "T2"] },
-  { id: "ing-methodes", s: "ing", n: "Ingénieur méthodes", t: [
-    ["Rédaction de gammes et modes opératoires", 65], ["Analyse des temps et des flux", 55],
-    ["Optimisation des postes de travail", 40], ["Animation terrain", 20],
-    ["Industrialisation de nouveaux produits", 30]], f: ["I7", "D1", "I4", "T3"] },
-  { id: "ing-elec", s: "ing", n: "Ingénieur électrique", t: [
-    ["Schémas et calculs de sections", 60], ["Dossiers de conformité", 65],
-    ["Programmation d'automates", 50], ["Mise en service", 20], ["Diagnostic de pannes complexes", 30]],
-    f: ["E1", "I2", "I5", "I8"] },
-  { id: "ing-meca", s: "ing", n: "Ingénieur mécanique / conception", t: [
-    ["Modélisation CAO", 55], ["Calculs par éléments finis de routine", 60], ["Nomenclatures et plans", 70],
-    ["Choix de conception", 30], ["Essais et validation", 25]], f: ["I3", "I8", "I4", "T2"] },
-  { id: "ing-energie", s: "ing", n: "Ingénieur énergie", t: [
-    ["Bilans et audits énergétiques", 60], ["Suivi des consommations", 70],
-    ["Dimensionnement d'installations", 45], ["Conseil et arbitrage client", 20], ["Montage de projets", 30]],
-    f: ["E3", "E1", "E2", "I8"] },
-  { id: "ing-env", s: "ing", n: "Ingénieur environnement / HSE", t: [
-    ["Veille réglementaire", 65], ["Bilans carbone et reporting", 65], ["Dossiers réglementaires", 70],
-    ["Audits terrain", 25], ["Sensibilisation des équipes", 15]], f: ["E2", "T5", "T3", "T6"] },
-  { id: "ing-aero", s: "ing", n: "Ingénieur aéronautique", t: [
-    ["Vérification documentaire", 60], ["Simulation", 50], ["Codage de logiciels embarqués", 55],
-    ["Certification", 30], ["Analyse de sécurité", 25]], f: ["I3", "N1", "I5", "T2"] },
-  { id: "ing-qualite", s: "ing", n: "Ingénieur qualité", t: [
-    ["Rédaction de procédures", 65], ["Analyse des non-conformités", 50], ["Contrôle et inspection", 60],
-    ["Audits", 30], ["Animation de la démarche qualité", 20]], f: ["I4", "I7", "T3", "T5"] },
-
-  /* ---------- INDUSTRIE & MAINTENANCE ---------- */
-  { id: "ind-techmaint", s: "ind", n: "Technicien de maintenance", t: [
-    ["Rédaction des rapports d'intervention", 70], ["Maintenance préventive planifiée", 35],
-    ["Diagnostic de panne", 30], ["Interventions mécaniques et électriques", 10],
-    ["Saisie des données en GMAO", 60]], f: ["I2", "D2", "D3", "T1"] },
-  { id: "ind-respmaint", s: "ind", n: "Responsable maintenance", t: [
-    ["Planification des interventions", 60], ["Analyse des indicateurs (MTBF, MTTR)", 65],
-    ["Gestion du stock de pièces", 60], ["Management des techniciens", 15],
-    ["Arbitrage du budget et des priorités", 25]], f: ["I2", "D2", "T7", "T3"] },
-  { id: "ind-tn", s: "ind", n: "Ingénieur travaux neufs", t: [
-    ["Rédaction des cahiers des charges", 60], ["Consultation et comparaison d'offres", 55],
-    ["Suivi du planning et du budget", 50], ["Pilotage des entreprises sur site", 15],
-    ["Réception et mise en service", 20]], f: ["I6", "I1", "T1", "D3"] },
-  { id: "ind-conducteur", s: "ind", n: "Conducteur de ligne de production", t: [
-    ["Surveillance de la ligne", 60], ["Contrôle qualité visuel", 70], ["Réglages machine", 40],
-    ["Saisie des données de production", 80], ["Résolution des aléas", 25]], f: ["D1", "I4", "T1", "T8"] },
-
-  /* ---------- BTP ---------- */
-  { id: "btp-condtx", s: "btp", n: "Conducteur de travaux", t: [
-    ["Planification des travaux", 55], ["Comptes rendus de chantier", 75],
-    ["Commandes et approvisionnements", 55], ["Management des équipes", 15],
-    ["Relation client et sous-traitants", 15]], f: ["B1", "I6", "D3", "T7"] },
-  { id: "btp-projeteur", s: "btp", n: "Dessinateur-projeteur BIM", t: [
-    ["Dessin 2D / 3D", 75], ["Mise à jour des maquettes", 70], ["Détection de conflits", 65],
-    ["Synthèse avec les autres lots", 30], ["Choix de solutions techniques", 35]], f: ["I1", "T1", "T3", "T8"] },
-  { id: "btp-eco", s: "btp", n: "Économiste de la construction", t: [
-    ["Métrés", 80], ["Chiffrage", 65], ["Rédaction des CCTP", 65], ["Analyse des offres", 50],
-    ["Conseil au maître d'ouvrage", 25]], f: ["B2", "B3", "T1", "T2"] },
-  { id: "btp-chef", s: "btp", n: "Chef de chantier", t: [
-    ["Organisation quotidienne du chantier", 35], ["Suivi des quantités", 60],
-    ["Sécurité sur chantier", 15], ["Encadrement des compagnons", 10], ["Reporting", 70]],
-    f: ["B1", "D3", "T1", "T7"] },
-
-  /* ---------- ÉNERGIE & ENVIRONNEMENT ---------- */
-  { id: "nrj-manager", s: "nrj", n: "Energy manager", t: [
-    ["Collecte des consommations", 75], ["Tableaux de bord énergie", 70], ["Plans d'action", 40],
-    ["Sensibilisation des occupants", 20], ["Négociation des contrats d'énergie", 30]],
-    f: ["E3", "E1", "T3", "T6"] },
-  { id: "nrj-cvc", s: "nrj", n: "Technicien CVC / génie climatique", t: [
-    ["Paramétrage de la GTB", 50], ["Diagnostic d'installation", 35], ["Intervention sur site", 10],
-    ["Rapports d'intervention", 70], ["Mise en service", 20]], f: ["E3", "I2", "T1", "D3"] },
-  { id: "nrj-enr", s: "nrj", n: "Chargé de projets énergies renouvelables", t: [
-    ["Études de gisement", 65], ["Dossiers administratifs", 65], ["Modèle financier", 55],
-    ["Concertation locale", 15], ["Pilotage de chantier", 25]], f: ["E1", "E2", "F1", "I6"] },
-  { id: "nrj-rse", s: "nrj", n: "Consultant RSE / carbone", t: [
-    ["Collecte de données", 75], ["Calcul du bilan carbone", 65], ["Rédaction des rapports CSRD", 70],
-    ["Accompagnement de la direction", 20], ["Animation d'ateliers", 15]], f: ["E2", "T5", "T3", "T9"] },
-
-  /* ---------- NUMÉRIQUE ---------- */
-  { id: "num-dev", s: "num", n: "Développeur web", t: [
-    ["Écriture de code standard", 80], ["Intégration d'interfaces", 70], ["Tests", 70],
-    ["Échanges avec les métiers", 20], ["Conception de l'expérience utilisateur", 35]],
-    f: ["N1", "N3", "T2", "T8"] },
-  { id: "num-data", s: "num", n: "Data analyst", t: [
-    ["Requêtes et nettoyage de données", 75], ["Production de rapports", 70], ["Visualisation", 60],
-    ["Interprétation business", 30], ["Recommandations à la direction", 25]], f: ["T3", "N2", "T2", "T9"] },
-  { id: "num-support", s: "num", n: "Technicien support informatique", t: [
-    ["Réponse aux tickets simples", 80], ["Documentation", 75], ["Diagnostic avancé", 40],
-    ["Intervention matérielle", 20], ["Accompagnement des utilisateurs", 20]], f: ["I5", "T1", "T4", "C2"] },
-  { id: "num-cdp", s: "num", n: "Chef de projet informatique", t: [
-    ["Reporting", 70], ["Planification", 55], ["Rédaction des spécifications", 60],
-    ["Arbitrages", 20], ["Animation d'équipe", 15]], f: ["N2", "I6", "T7", "T6"] },
-
-  /* ---------- FINANCE ---------- */
-  { id: "fin-compta", s: "fin", n: "Comptable", t: [
-    ["Saisie et rapprochements", 90], ["Déclarations courantes", 70], ["Clôtures", 60],
-    ["Analyse des écarts", 40], ["Conseil aux dirigeants", 20]], f: ["F1", "F2", "T4", "T3"] },
-  { id: "fin-cdg", s: "fin", n: "Contrôleur de gestion", t: [
-    ["Consolidation des chiffres", 80], ["Tableaux de bord", 70], ["Prévisions budgétaires", 55],
-    ["Analyse et recommandations", 30], ["Dialogue avec les opérationnels", 15]], f: ["F1", "T3", "T2", "T9"] },
-  { id: "fin-banque", s: "fin", n: "Conseiller bancaire", t: [
-    ["Opérations courantes", 80], ["Constitution des dossiers", 70], ["Analyse de risque", 55],
-    ["Conseil personnalisé", 20], ["Gestion des situations sensibles", 10]], f: ["F3", "C2", "T5", "T1"] },
-  { id: "fin-audit", s: "fin", n: "Auditeur", t: [
-    ["Échantillonnage et tests", 70], ["Revue documentaire", 75], ["Évaluation des risques", 40],
-    ["Entretiens", 15], ["Opinion et recommandations", 25]], f: ["F2", "J2", "T2", "T3"] },
-
-  /* ---------- COMMERCE & MARKETING ---------- */
-  { id: "com-mkt", s: "com", n: "Chargé de marketing / communication", t: [
-    ["Rédaction de contenus", 80], ["Création de visuels", 70], ["Analyse des campagnes", 65],
-    ["Stratégie de marque", 30], ["Relations partenaires", 20]], f: ["C1", "T5", "T3", "T2"] },
-  { id: "com-commercial", s: "com", n: "Commercial terrain", t: [
-    ["Prospection et qualification", 60], ["Saisie dans le CRM", 85], ["Préparation des propositions", 60],
-    ["Négociation", 15], ["Fidélisation", 20]], f: ["C3", "C2", "T1", "T9"] },
-  { id: "com-client", s: "com", n: "Conseiller relation client", t: [
-    ["Réponses aux demandes simples", 85], ["Suivi des dossiers", 70], ["Réclamations complexes", 30],
-    ["Vente additionnelle", 40], ["Écoute et empathie", 10]], f: ["C2", "T9", "T1", "T8"] },
-  { id: "com-ecom", s: "com", n: "Responsable e-commerce", t: [
-    ["Rédaction des fiches produits", 85], ["Pilotage des promotions", 55], ["Analyse des ventes", 70],
-    ["Choix stratégiques", 25], ["Relation fournisseurs", 20]], f: ["C1", "T3", "T4", "L1"] },
-
-  /* ---------- RH & ADMINISTRATION ---------- */
-  { id: "rh-recrut", s: "rh", n: "Chargé de recrutement", t: [
-    ["Tri des CV", 80], ["Rédaction des offres", 80], ["Planification des entretiens", 75],
-    ["Conduite des entretiens", 20], ["Conseil aux managers", 25]], f: ["R1", "T5", "T2", "T9"] },
-  { id: "rh-paie", s: "rh", n: "Gestionnaire de paie", t: [
-    ["Calcul de la paie", 85], ["Déclarations sociales", 80], ["Réponses aux salariés", 50],
-    ["Contrôle des anomalies", 40], ["Veille réglementaire", 50]], f: ["F2", "T4", "T5", "T3"] },
-  { id: "rh-assistant", s: "rh", n: "Assistant(e) de direction", t: [
-    ["Gestion des agendas", 75], ["Rédaction de courriers", 80], ["Organisation des déplacements", 75],
-    ["Coordination", 35], ["Accueil et relationnel", 15]], f: ["R2", "T1", "T4", "T8"] },
-  { id: "rh-rrh", s: "rh", n: "Responsable RH", t: [
-    ["Administration du personnel", 70], ["Gestion prévisionnelle des compétences", 45],
-    ["Relations sociales", 10], ["Accompagnement des managers", 15], ["Politique RH", 25]],
-    f: ["R3", "T6", "R1", "T5"] },
-
-  /* ---------- SANTÉ ---------- */
-  { id: "sante-ide", s: "sante", n: "Infirmier(e)", t: [
-    ["Saisie du dossier patient", 65], ["Planification des soins", 45], ["Soins techniques", 5],
-    ["Relation avec le patient", 5], ["Surveillance clinique", 25]], f: ["S2", "T1", "T2", "T8"] },
-  { id: "sante-radio", s: "sante", n: "Médecin radiologue", t: [
-    ["Lecture d'images de dépistage", 60], ["Comptes rendus", 65], ["Diagnostic complexe", 25],
-    ["Annonce au patient", 5], ["Gestes interventionnels", 10]], f: ["S1", "T2", "T5", "T8"] },
-  { id: "sante-secr", s: "sante", n: "Secrétaire médical(e)", t: [
-    ["Prise de rendez-vous", 85], ["Frappe des comptes rendus", 85], ["Facturation", 75],
-    ["Accueil des patients", 20], ["Gestion des urgences", 25]], f: ["R2", "S2", "T4", "T1"] },
-  { id: "sante-pharma", s: "sante", n: "Pharmacien d'officine", t: [
-    ["Gestion des stocks", 75], ["Contrôle des ordonnances", 55], ["Conseil aux patients", 15],
-    ["Préparations", 30], ["Suivi de santé", 20]], f: ["S1", "S2", "T9", "T3"] },
-
-  /* ---------- JURIDIQUE ---------- */
-  { id: "jur-juriste", s: "jur", n: "Juriste d'entreprise", t: [
-    ["Recherche documentaire", 80], ["Rédaction de contrats types", 75], ["Veille juridique", 70],
-    ["Négociation", 15], ["Conseil stratégique", 20]], f: ["J1", "J2", "T5", "T2"] },
-  { id: "jur-avocat", s: "jur", n: "Avocat", t: [
-    ["Recherche de jurisprudence", 75], ["Rédaction d'actes", 60], ["Analyse de dossiers", 45],
-    ["Plaidoirie", 10], ["Relation client", 15]], f: ["J1", "T2", "T9", "T5"] },
-  { id: "jur-paralegal", s: "jur", n: "Assistant juridique", t: [
-    ["Mise en forme d'actes", 85], ["Gestion des échéances", 75], ["Recherche", 75],
-    ["Constitution des dossiers", 70], ["Relation avec les greffes", 30]], f: ["J1", "T4", "T1", "T8"] },
-  { id: "jur-dpo", s: "jur", n: "Délégué à la protection des données (DPO)", t: [
-    ["Cartographie des traitements", 60], ["Rédaction des registres", 65], ["Analyses d'impact", 45],
-    ["Conseil", 20], ["Gestion des incidents", 30]], f: ["J2", "T5", "I5", "T6"] },
-
-  /* ---------- LOGISTIQUE ---------- */
-  { id: "log-appro", s: "log", n: "Approvisionneur / supply planner", t: [
-    ["Prévision de la demande", 75], ["Passation des commandes", 80], ["Suivi fournisseurs", 55],
-    ["Gestion des ruptures", 35], ["Négociation", 20]], f: ["L1", "T3", "T4", "T9"] },
-  { id: "log-prep", s: "log", n: "Préparateur de commandes / cariste", t: [
-    ["Préparation des commandes", 70], ["Inventaires", 75], ["Chargement", 50],
-    ["Contrôle des colis", 60], ["Sécurité", 20]], f: ["L2", "D3", "T8", "T1"] },
-  { id: "log-entrepot", s: "log", n: "Responsable d'entrepôt", t: [
-    ["Planification des équipes", 60], ["Suivi des indicateurs", 70], ["Optimisation de l'implantation", 55],
-    ["Management", 15], ["Sécurité", 20]], f: ["L2", "L1", "T7", "T6"] },
-  { id: "log-transport", s: "log", n: "Exploitant transport", t: [
-    ["Planification des tournées", 80], ["Suivi en temps réel", 70], ["Facturation", 75],
-    ["Gestion des aléas", 30], ["Relation chauffeurs et clients", 20]], f: ["L1", "T4", "T9", "T3"] },
-
-  /* ---------- ÉDUCATION & FORMATION ---------- */
-  { id: "edu-formateur", s: "edu", n: "Formateur professionnel", t: [
-    ["Création de supports", 75], ["Évaluation par QCM", 80], ["Animation des séances", 20],
-    ["Accompagnement individuel", 15], ["Ingénierie pédagogique", 45]], f: ["P1", "P2", "T1", "T2"] },
-  { id: "edu-ec", s: "edu", n: "Enseignant-chercheur en école d'ingénieurs", t: [
-    ["Préparation des cours", 60], ["Correction des copies", 65], ["Recherche bibliographique", 70],
-    ["Encadrement de projets", 20], ["Recherche", 35]], f: ["P1", "P2", "T2", "T5"] },
-  { id: "edu-cep", s: "edu", n: "Conseiller en évolution professionnelle", t: [
-    ["Information sur les métiers", 70], ["Bilans de compétences", 45], ["Dossiers de financement", 70],
-    ["Entretiens", 10], ["Suivi des bénéficiaires", 30]], f: ["P2", "R3", "T1", "T9"] },
-  { id: "edu-rp", s: "edu", n: "Responsable pédagogique", t: [
-    ["Planning des cours", 75], ["Suivi administratif", 75], ["Conception des programmes", 35],
-    ["Relation entreprises", 15], ["Pilotage qualité", 40]], f: ["P1", "P2", "R3", "T6"] }
+  /* Ingénierie */
+  {"id": "ing-civil", "s": "ing", "n": "Ingénieur génie civil", "isco": "2142", "map": "ESCO", "f": ["I1", "B3", "I6", "T2"]},
+  {"id": "ing-affaires", "s": "ing", "n": "Ingénieur d'affaires", "isco": "2433", "map": "ESCO", "f": ["C3", "T9", "I6", "T1"]},
+  {"id": "ing-info", "s": "ing", "n": "Ingénieur informatique", "isco": "2512", "map": "ESCO", "f": ["N1", "N2", "I5", "T2"]},
+  {"id": "ing-methodes", "s": "ing", "n": "Ingénieur méthodes", "isco": "2141", "map": "ESCO", "f": ["I7", "D1", "I4", "T3"]},
+  {"id": "ing-elec", "s": "ing", "n": "Ingénieur électrique", "isco": "2151", "map": "ESCO", "f": ["E1", "I2", "I5", "I8"]},
+  {"id": "ing-meca", "s": "ing", "n": "Ingénieur mécanique / conception", "isco": "2144", "map": "ESCO", "f": ["I3", "I8", "I4", "T2"]},
+  {"id": "ing-energie", "s": "ing", "n": "Ingénieur énergie", "isco": "2151", "map": "manuelle", "f": ["E3", "E1", "E2", "I8"]},
+  {"id": "ing-env", "s": "ing", "n": "Ingénieur environnement / HSE", "isco": "2143", "map": "ESCO", "f": ["E2", "T5", "T3", "T6"]},
+  {"id": "ing-aero", "s": "ing", "n": "Ingénieur aéronautique", "isco": "2144", "map": "ESCO", "f": ["I3", "N1", "I5", "T2"]},
+  {"id": "ing-qualite", "s": "ing", "n": "Ingénieur qualité", "isco": "2141", "map": "manuelle", "f": ["I4", "I7", "T3", "T5"]},
+  /* Industrie & maintenance */
+  {"id": "ind-techmaint", "s": "ind", "n": "Technicien de maintenance", "isco": "7233", "map": "ESCO", "f": ["I2", "D2", "D3", "T1"]},
+  {"id": "ind-respmaint", "s": "ind", "n": "Responsable maintenance", "isco": "1321", "map": "manuelle", "f": ["I2", "D2", "T7", "T3"]},
+  {"id": "ind-tn", "s": "ind", "n": "Ingénieur travaux neufs", "isco": "2142", "map": "ESCO", "f": ["I6", "I1", "T1", "D3"]},
+  {"id": "ind-conducteur", "s": "ind", "n": "Conducteur de ligne de production", "isco": "3122", "map": "ESCO", "f": ["D1", "I4", "T1", "T8"]},
+  /* BTP & construction */
+  {"id": "btp-condtx", "s": "btp", "n": "Conducteur de travaux", "isco": "1323", "map": "ESCO", "f": ["B1", "I6", "D3", "T7"]},
+  {"id": "btp-projeteur", "s": "btp", "n": "Dessinateur-projeteur BIM", "isco": "3118", "map": "ESCO", "f": ["I1", "T1", "T3", "T8"]},
+  {"id": "btp-eco", "s": "btp", "n": "Économiste de la construction", "isco": "3112", "map": "manuelle", "f": ["B2", "B3", "T1", "T2"]},
+  {"id": "btp-chef", "s": "btp", "n": "Chef de chantier", "isco": "3123", "map": "ESCO", "f": ["B1", "D3", "T1", "T7"]},
+  /* Énergie & environnement */
+  {"id": "nrj-manager", "s": "nrj", "n": "Energy manager", "isco": "1349", "map": "ESCO", "f": ["E3", "E1", "T3", "T6"]},
+  {"id": "nrj-cvc", "s": "nrj", "n": "Technicien CVC / génie climatique", "isco": "7127", "map": "manuelle", "f": ["E3", "I2", "T1", "D3"]},
+  {"id": "nrj-enr", "s": "nrj", "n": "Chargé de projets énergies renouvelables", "isco": "2151", "map": "manuelle", "f": ["E1", "E2", "F1", "I6"]},
+  {"id": "nrj-rse", "s": "nrj", "n": "Consultant RSE / carbone", "isco": "2143", "map": "ESCO", "f": ["E2", "T5", "T3", "T9"]},
+  /* Numérique & informatique */
+  {"id": "num-dev", "s": "num", "n": "Développeur web", "isco": "2513", "map": "ESCO", "f": ["N1", "N3", "T2", "T8"]},
+  {"id": "num-data", "s": "num", "n": "Data analyst", "isco": "2511", "map": "ESCO", "f": ["T3", "N2", "T2", "T9"]},
+  {"id": "num-support", "s": "num", "n": "Technicien support informatique", "isco": "3512", "map": "manuelle", "f": ["I5", "T1", "T4", "C2"]},
+  {"id": "num-cdp", "s": "num", "n": "Chef de projet informatique", "isco": "1330", "map": "ESCO", "f": ["N2", "I6", "T7", "T6"]},
+  /* Finance & comptabilité */
+  {"id": "fin-compta", "s": "fin", "n": "Comptable", "isco": "2411", "map": "ESCO", "f": ["F1", "F2", "T4", "T3"]},
+  {"id": "fin-cdg", "s": "fin", "n": "Contrôleur de gestion", "isco": "2421", "map": "ESCO", "f": ["F1", "T3", "T2", "T9"]},
+  {"id": "fin-banque", "s": "fin", "n": "Conseiller bancaire", "isco": "3312", "map": "ESCO", "f": ["F3", "C2", "T5", "T1"]},
+  {"id": "fin-audit", "s": "fin", "n": "Auditeur", "isco": "2411", "map": "ESCO", "f": ["F2", "J2", "T2", "T3"]},
+  /* Commerce & marketing */
+  {"id": "com-mkt", "s": "com", "n": "Chargé de marketing / communication", "isco": "2431", "map": "ESCO", "f": ["C1", "T5", "T3", "T2"]},
+  {"id": "com-commercial", "s": "com", "n": "Commercial terrain", "isco": "3322", "map": "ESCO", "f": ["C3", "C2", "T1", "T9"]},
+  {"id": "com-client", "s": "com", "n": "Conseiller relation client", "isco": "4222", "map": "manuelle", "f": ["C2", "T9", "T1", "T8"]},
+  {"id": "com-ecom", "s": "com", "n": "Responsable e-commerce", "isco": "1221", "map": "ESCO", "f": ["C1", "T3", "T4", "L1"]},
+  /* RH & administration */
+  {"id": "rh-recrut", "s": "rh", "n": "Chargé de recrutement", "isco": "2423", "map": "ESCO", "f": ["R1", "T5", "T2", "T9"]},
+  {"id": "rh-paie", "s": "rh", "n": "Gestionnaire de paie", "isco": "4313", "map": "ESCO", "f": ["F2", "T4", "T5", "T3"]},
+  {"id": "rh-assistant", "s": "rh", "n": "Assistant(e) de direction", "isco": "3343", "map": "ESCO", "f": ["R2", "T1", "T4", "T8"]},
+  {"id": "rh-rrh", "s": "rh", "n": "Responsable RH", "isco": "1212", "map": "ESCO", "f": ["R3", "T6", "R1", "T5"]},
+  /* Santé */
+  {"id": "sante-ide", "s": "sante", "n": "Infirmier(e)", "isco": "2221", "map": "ESCO", "f": ["S2", "T1", "T2", "T8"]},
+  {"id": "sante-radio", "s": "sante", "n": "Médecin radiologue", "isco": "2212", "map": "ESCO", "f": ["S1", "T2", "T5", "T8"]},
+  {"id": "sante-secr", "s": "sante", "n": "Secrétaire médical(e)", "isco": "3344", "map": "ESCO", "f": ["R2", "S2", "T4", "T1"]},
+  {"id": "sante-pharma", "s": "sante", "n": "Pharmacien d'officine", "isco": "2262", "map": "ESCO", "f": ["S1", "S2", "T9", "T3"]},
+  /* Juridique */
+  {"id": "jur-juriste", "s": "jur", "n": "Juriste d'entreprise", "isco": "2611", "map": "manuelle", "f": ["J1", "J2", "T5", "T2"]},
+  {"id": "jur-avocat", "s": "jur", "n": "Avocat", "isco": "2611", "map": "ESCO", "f": ["J1", "T2", "T9", "T5"]},
+  {"id": "jur-paralegal", "s": "jur", "n": "Assistant juridique", "isco": "3411", "map": "ESCO", "f": ["J1", "T4", "T1", "T8"]},
+  {"id": "jur-dpo", "s": "jur", "n": "Délégué à la protection des données (DPO)", "isco": "2619", "map": "manuelle", "f": ["J2", "T5", "I5", "T6"]},
+  /* Logistique & transport */
+  {"id": "log-appro", "s": "log", "n": "Approvisionneur / supply planner", "isco": "3323", "map": "ESCO", "f": ["L1", "T3", "T4", "T9"]},
+  {"id": "log-prep", "s": "log", "n": "Préparateur de commandes / cariste", "isco": "9333", "map": "ESCO", "f": ["L2", "D3", "T8", "T1"]},
+  {"id": "log-entrepot", "s": "log", "n": "Responsable d'entrepôt", "isco": "1324", "map": "ESCO", "f": ["L2", "L1", "T7", "T6"]},
+  {"id": "log-transport", "s": "log", "n": "Exploitant transport", "isco": "4323", "map": "manuelle", "f": ["L1", "T4", "T9", "T3"]},
+  /* Éducation & formation */
+  {"id": "edu-formateur", "s": "edu", "n": "Formateur professionnel", "isco": "2424", "map": "ESCO", "f": ["P1", "P2", "T1", "T2"]},
+  {"id": "edu-ec", "s": "edu", "n": "Enseignant-chercheur en école d'ingénieurs", "isco": "2310", "map": "ESCO", "f": ["P1", "P2", "T2", "T5"]},
+  {"id": "edu-cep", "s": "edu", "n": "Conseiller en évolution professionnelle", "isco": "2423", "map": "ESCO", "f": ["P2", "R3", "T1", "T9"]},
+  {"id": "edu-rp", "s": "edu", "n": "Responsable pédagogique", "isco": "2351", "map": "ESCO", "f": ["P1", "P2", "R3", "T6"]}
 ];
 
 /* Formations : id, nom, secteurs ("all" = tous), durée (h), niveau, objectif, programme, axes travaillés */

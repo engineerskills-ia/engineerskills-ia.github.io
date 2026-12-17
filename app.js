@@ -22,19 +22,43 @@ const secteur = (id) => SECTEURS.find((s) => s.id === id);
 const metier = (id) => METIERS.find((m) => m.id === id);
 const formation = (id) => FORMATIONS.find((f) => f.id === id);
 const axe = (id) => AXES.find((a) => a.id === id);
-const expo = (m) => Math.round(moyenne(m.t.map((t) => t[1])));
+/* Chaque métier reprend les tâches et le score de son groupe CITP-08 (OIT 2025) */
+METIERS.forEach((m) => { m.oit = OIT[m.isco]; m.t = m.oit.t.map((x) => [x[0], x[1], x[2]]); });
+const expo = (m) => m.oit.m;
+const SOURCE_OIT = "OIT, indice mondial d'exposition des métiers à l'IA générative (Gmyrek et al., 2025, Working Paper 140), licence CC BY 4.0";
+const GRADIENTS = {
+  G4:  { label: "Exposition la plus forte", cls: "auto", desc: "Exposition élevée et homogène : la plupart des tâches ont un fort potentiel d'automatisation par l'IA générative." },
+  G3:  { label: "Exposition significative", cls: "auto", desc: "Exposition au-dessus de la moyenne : même si certaines tâches restent peu exposées, le potentiel d'automatisation progresse." },
+  G2:  { label: "Exposition modérée", cls: "aug", desc: "Exposition moyenne avec des tâches contrastées : certaines sont exposées, d'autres non. L'impact est inégal." },
+  G1:  { label: "Exposition faible, tâches contrastées", cls: "aug", desc: "Exposition globale faible, mais quelques tâches ont un potentiel d'automatisation élevé." },
+  MIN: { label: "Exposition minimale", cls: "hum", desc: "Exposition limitée : quelques tâches présentent un potentiel modéré, mais le métier reste peu exposé." },
+  NON: { label: "Non exposé", cls: "hum", desc: "La plupart des tâches restent peu affectées par l'IA générative." }
+};
+const gradient = (g) => GRADIENTS[g] || GRADIENTS.NON;
 const formationsDuSecteur = (sid) => FORMATIONS.filter((f) => f.s.includes("all") || f.s.includes(sid));
 const metiersUtilisant = (fid) => METIERS.filter((m) => m.f.includes(fid));
 
+/* Bandes de score des tâches, selon l'OIT : très faible < 25, faible 25-49, moyenne 50-74, élevée ≥ 75 */
 function niveau(score) {
-  if (score >= 65) return { cls: "auto", barre: "niv-auto", label: "Automatisable" };
-  if (score >= 35) return { cls: "aug", barre: "niv-aug", label: "Augmentée" };
-  return { cls: "hum", barre: "niv-hum", label: "Humaine" };
+  if (score >= 75) return { cls: "auto", barre: "niv-auto", label: "Élevée" };
+  if (score >= 50) return { cls: "auto", barre: "niv-auto", label: "Moyenne" };
+  if (score >= 25) return { cls: "aug", barre: "niv-aug", label: "Faible" };
+  return { cls: "hum", barre: "niv-hum", label: "Très faible" };
 }
 function niveauMetier(score) {
-  if (score >= 55) return { cls: "auto", barre: "niv-auto", label: "Exposition forte" };
-  if (score >= 40) return { cls: "aug", barre: "niv-aug", label: "Exposition moyenne" };
+  if (score >= 50) return { cls: "auto", barre: "niv-auto", label: "Exposition forte" };
+  if (score >= 40) return { cls: "aug", barre: "niv-aug", label: "Exposition modérée" };
   return { cls: "hum", barre: "niv-hum", label: "Exposition faible" };
+}
+/* Chargement à la demande de l'observatoire mondial (427 groupes CITP-08) */
+let MONDE = null, chargementMonde = null;
+function chargerMonde() {
+  if (MONDE) return Promise.resolve(MONDE);
+  if (!chargementMonde) chargementMonde = fetch("oit.json?v=1").then((r) => r.json()).then((d) => {
+    MONDE = d.map((o) => ({ c: o[0], fr: o[1], en: o[2], m: o[3], sd: o[4], g: o[5], t: o[6] }));
+    return MONDE;
+  });
+  return chargementMonde;
 }
 const jauge = (v, cls) => `<div class="jauge" role="img" aria-label="${v} sur 100"><i class="${cls}" style="width:${v}%"></i></div>`;
 
@@ -89,7 +113,7 @@ function toast(msg) {
 
 /* ---------- Petits gabarits réutilisés ---------- */
 function carteMetier(m) {
-  const e = expo(m), n = niveauMetier(e);
+  const e = expo(m), n = { barre: gradient(m.oit.g).cls === "auto" ? "niv-auto" : gradient(m.oit.g).cls === "aug" ? "niv-aug" : "niv-hum" };
   const nb = { auto: 0, aug: 0, hum: 0 };
   m.t.forEach((t) => nb[niveau(t[1]).cls]++);
   return `<a class="carte cliquable" href="#/metier/${m.id}" style="text-decoration:none">
@@ -98,8 +122,8 @@ function carteMetier(m) {
     </div>
     <p class="small muted" style="margin:0 0 10px">${esc(secteur(m.s).nom)}</p>
     ${jauge(e, n.barre)}
-    <p class="small" style="margin:10px 0 0"><span class="tag ${n.cls}">${n.label}</span>
-      <span class="muted">· ${nb.auto} tâche(s) automatisable(s), ${nb.hum} humaine(s)</span></p>
+    <p class="small" style="margin:10px 0 0"><span class="tag ${gradient(m.oit.g).cls}">${gradient(m.oit.g).label}</span>
+      <span class="muted">· ${nb.auto} tâche(s) exposée(s) sur ${m.t.length}</span></p>
   </a>`;
 }
 function carteFormation(f, extra = "") {
@@ -156,7 +180,7 @@ function pageAccueil() {
     <div class="grille g4 chiffres" style="margin-bottom:48px">
       <div class="carte"><strong>${SECTEURS.length}</strong><span class="small muted">secteurs d'activité</span></div>
       <div class="carte"><strong>${METIERS.length}</strong><span class="small muted">métiers analysés</span></div>
-      <div class="carte"><strong>${METIERS.reduce((n, m) => n + m.t.length, 0)}</strong><span class="small muted">tâches évaluées</span></div>
+      <div class="carte"><strong>427</strong><span class="small muted">groupes de métiers dans le monde (OIT)</span></div>
       <div class="carte"><strong>${FORMATIONS.length}</strong><span class="small muted">formations au catalogue</span></div>
     </div>
 
@@ -166,7 +190,7 @@ function pageAccueil() {
       <div class="carte"><h3>Métiers les moins exposés</h3>
         ${tries.slice(-5).reverse().map((m) => ligneClassement(m)).join("")}</div>
     </div>
-    <p class="small muted" style="margin-top:14px">Scores indicatifs de 0 à 100. <a href="#/methodologie">Comment sont-ils calculés ?</a></p>
+    <p class="small muted" style="margin-top:14px">Scores de 0 à 100 issus de l'indice mondial de l'OIT (2025). <a href="#/methodologie">Méthodologie et sources</a> · <a href="#/monde">Observatoire mondial</a></p>
   </div></section>`;
 }
 function ligneClassement(m) {
@@ -203,51 +227,145 @@ function pageObservatoire(sid = "") {
 }
 
 /* ---------- Fiche métier ---------- */
+const barreDe = (cls) => ({ auto: "niv-auto", aug: "niv-aug", hum: "niv-hum" }[cls]);
+function blocTaches(taches, avecOriginal = true) {
+  return [...taches].sort((a, b) => b[1] - a[1]).map((t) => {
+    const nv = niveau(t[1]);
+    const fr = t[0] || t[2];
+    return `<div style="padding:10px 0;border-bottom:1px solid var(--trait)">
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><span>${esc(fr)}</span><span class="tag ${nv.cls}" style="white-space:nowrap;flex:none">${nv.label} · ${t[1]}</span></div>
+      ${avecOriginal && t[0] ? `<p class="small muted" style="margin:4px 0 0;font-style:italic">${esc(t[2])}</p>` : ""}
+      ${!t[0] ? `<p class="small muted" style="margin:4px 0 0">Texte original de l'OIT (anglais)</p>` : ""}
+      <div style="margin-top:6px">${jauge(t[1], nv.barre)}</div></div>`;
+  }).join("");
+}
+function blocSourceOIT(code) {
+  return `<div class="carte-fond small" style="margin-top:24px">
+    <strong>Sources.</strong> Scores : ${SOURCE_OIT} — tâches et scores du groupe CITP-08 ${code}.
+    Intitulés français des groupes : classification ESCO (Commission européenne).
+    Traduction des tâches : adaptation réalisée par ENGINEERSKILLS IA, non revue ni approuvée par l'OIT.
+    <a href="#/methodologie">Méthodologie</a></div>`;
+}
 function pageMetier(id) {
   const m = metier(id);
   if (!m) return pageIntrouvable();
-  const e = expo(m), n = niveauMetier(e), s = secteur(m.s);
+  const e = expo(m), gr = gradient(m.oit.g), s = secteur(m.s);
   const groupes = { auto: [], aug: [], hum: [] };
   m.t.forEach((t) => groupes[niveau(t[1]).cls].push(t));
   const part = (k) => Math.round((groupes[k].length / m.t.length) * 100);
   const voisins = METIERS.filter((x) => x.s === m.s && x.id !== m.id);
+  const memesGroupe = METIERS.filter((x) => x.isco === m.isco && x.id !== m.id);
   return `<section class="page"><div class="wrap">
     <p class="fil"><a href="#/observatoire">Observatoire</a> › <a href="#/observatoire/${s.id}">${esc(s.nom)}</a></p>
     <div class="carte" style="display:flex;gap:28px;align-items:center;flex-wrap:wrap;margin-bottom:24px">
       <div class="icone" style="width:64px;height:64px;margin:0">${ico(s.icone)}</div>
       <div style="flex:1;min-width:240px"><h2 style="margin-bottom:6px">${esc(m.n)}</h2>
-        <span class="tag ${n.cls}">${n.label}</span> <span class="muted small">· ${esc(s.nom)}</span></div>
-      <div style="min-width:200px"><p class="small muted" style="margin:0">Exposition à l'IA</p>
-        <div class="score-gros">${e}<span class="small muted">/100</span></div>${jauge(e, n.barre)}</div>
+        <span class="tag ${gr.cls}">${gr.label}</span> <span class="muted small">· ${esc(s.nom)}</span>
+        <p class="small muted" style="margin:8px 0 0">Groupe international : <a href="#/citp/${m.isco}">CITP-08 ${m.isco} — ${esc(m.oit.fr)}</a>
+          · correspondance ${m.map === "ESCO" ? "établie à partir de la classification ESCO" : "établie manuellement"}</p></div>
+      <div style="min-width:200px"><p class="small muted" style="margin:0">Exposition à l'IA générative (OIT)</p>
+        <div class="score-gros">${e}<span class="small muted">/100</span></div>${jauge(e, barreDe(gr.cls))}</div>
     </div>
+    <div class="carte-fond" style="margin-bottom:24px"><p style="margin:0">${gr.desc}</p></div>
 
     <div class="grille g3" style="margin-bottom:24px">
-      <div class="carte-fond"><span class="tag auto">Automatisable</span><div class="score-gros" style="margin-top:10px">${part("auto")} %</div><p class="small muted" style="margin:6px 0 0">des tâches peuvent être largement prises en charge par l'IA.</p></div>
-      <div class="carte-fond"><span class="tag aug">Augmentée</span><div class="score-gros" style="margin-top:10px">${part("aug")} %</div><p class="small muted" style="margin:6px 0 0">des tâches restent humaines mais sont accélérées par l'IA.</p></div>
-      <div class="carte-fond"><span class="tag hum">Humaine</span><div class="score-gros" style="margin-top:10px">${part("hum")} %</div><p class="small muted" style="margin:6px 0 0">des tâches reposent sur le jugement, la relation ou le geste.</p></div>
+      <div class="carte-fond"><span class="tag auto">Score ≥ 50</span><div class="score-gros" style="margin-top:10px">${part("auto")} %</div><p class="small muted" style="margin:6px 0 0">des tâches ont un potentiel moyen à élevé d'automatisation par l'IA générative.</p></div>
+      <div class="carte-fond"><span class="tag aug">Score 25 à 49</span><div class="score-gros" style="margin-top:10px">${part("aug")} %</div><p class="small muted" style="margin:6px 0 0">des tâches ont un potentiel faible : l'IA peut assister, l'humain reste aux commandes.</p></div>
+      <div class="carte-fond"><span class="tag hum">Score &lt; 25</span><div class="score-gros" style="margin-top:10px">${part("hum")} %</div><p class="small muted" style="margin:6px 0 0">des tâches ont un potentiel très faible : geste, relation, responsabilité.</p></div>
     </div>
 
     <div class="grille g2" style="margin-bottom:32px;align-items:start">
       <div class="carte"><h3>Analyse tâche par tâche</h3>
-        ${[...m.t].sort((a, b) => b[1] - a[1]).map((t) => {
-          const nv = niveau(t[1]);
-          return `<div style="padding:10px 0;border-bottom:1px solid var(--trait)">
-            <div style="display:flex;justify-content:space-between;gap:10px"><span>${esc(t[0])}</span><span class="tag ${nv.cls}">${nv.label} · ${t[1]}</span></div>
-            <div style="margin-top:6px">${jauge(t[1], nv.barre)}</div></div>`;
-        }).join("")}
+        <p class="small muted">Tâches de référence du groupe CITP-08 ${m.isco}, avec le texte original de l'OIT en italique.</p>
+        ${blocTaches(m.t)}
       </div>
       <div class="carte"><h3>Ce qu'il faut retenir</h3>
-        ${groupes.auto.length ? `<p><strong>À réinventer :</strong> ${groupes.auto.map((t) => esc(minus(t[0]))).join(", ")}. Ces tâches vont demander moins de temps : il faut apprendre à les confier à l'IA et à contrôler le résultat.</p>` : ""}
-        ${groupes.aug.length ? `<p><strong>À augmenter :</strong> ${groupes.aug.map((t) => esc(minus(t[0]))).join(", ")}. L'IA devient un assistant : la valeur vient de la capacité à bien l'utiliser.</p>` : ""}
-        ${groupes.hum.length ? `<p><strong>À valoriser :</strong> ${groupes.hum.map((t) => esc(minus(t[0]))).join(", ")}. Ces compétences humaines prennent de la valeur et différencient le professionnel.</p>` : ""}
+        ${groupes.auto.length ? `<p><strong>À réinventer :</strong> ${groupes.auto.map((t) => esc(minus(t[0]))).join(" ; ")}. Ces tâches demanderont moins de temps : il faut apprendre à les confier à l'IA et à contrôler le résultat.</p>` : `<p><strong>Aucune tâche</strong> n'atteint un score de 50 : l'IA générative reste un outil d'appoint pour ce métier.</p>`}
+        ${groupes.aug.length ? `<p><strong>À augmenter :</strong> ${groupes.aug.length} tâche(s) où l'IA devient un assistant. La valeur vient de la capacité à bien l'utiliser.</p>` : ""}
+        ${groupes.hum.length ? `<p><strong>À valoriser :</strong> ${groupes.hum.map((t) => esc(minus(t[0]))).join(" ; ")}. Ces compétences humaines prennent de la valeur.</p>` : ""}
+        <p class="small muted">Écart-type des scores des tâches : ${m.oit.sd} (plus il est élevé, plus l'impact est inégal entre tâches).</p>
         <a class="btn btn-rouge" href="#/diagnostic/${m.id}">Faire mon diagnostic pour ce métier</a>
       </div>
     </div>
 
     <h3>Formations recommandées</h3>
+    <p class="small muted">Catalogue indicatif ENGINEERSKILLS IA, en cours de rattachement aux certifications reconnues.</p>
     <div class="grille g2" style="margin-bottom:32px">${m.f.map((fid) => carteFormation(formation(fid))).join("")}</div>
 
+    ${memesGroupe.length ? `<p class="small muted">Même groupe international : ${memesGroupe.map((x) => `<a href="#/metier/${x.id}">${esc(x.n)}</a>`).join(" · ")}</p>` : ""}
     ${voisins.length ? `<h3>Autres métiers du secteur</h3><div class="grille g3">${voisins.map(carteMetier).join("")}</div>` : ""}
+    ${blocSourceOIT(m.isco)}
+  </div></section>`;
+}
+
+/* ---------- Observatoire mondial (427 groupes CITP-08) ---------- */
+let filtresMonde = { q: "", gg: "", tri: "expo" };
+function listeMonde() {
+  const q = norm(filtresMonde.q);
+  let l = MONDE.filter((o) => (!filtresMonde.gg || o.c[0] === filtresMonde.gg) && (!q || norm(o.fr + " " + o.en + " " + o.c).includes(q)));
+  l.sort(filtresMonde.tri === "nom" ? (a, b) => a.fr.localeCompare(b.fr) : filtresMonde.tri === "asc" ? (a, b) => a.m - b.m : (a, b) => b.m - a.m);
+  return l;
+}
+function carteCitp(o) {
+  const gr = gradient(o.g);
+  return `<a class="carte cliquable" href="#/citp/${o.c}" style="text-decoration:none">
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+      <h3 style="font-size:1rem">${esc(o.fr)}</h3><strong style="font-size:1.3rem;color:var(--encre)">${o.m}</strong></div>
+    <p class="small muted" style="margin:0 0 10px">CITP-08 ${o.c}</p>
+    ${jauge(o.m, barreDe(gr.cls))}
+    <p class="small" style="margin:10px 0 0"><span class="tag ${gr.cls}">${gr.label}</span></p></a>`;
+}
+function pageMonde() {
+  if (!MONDE) { chargerMonde().then(() => { if (location.hash.startsWith("#/monde")) rendre(); }).catch(() => toast("Chargement impossible. Vérifiez votre connexion.")); return `<section class="page"><div class="wrap"><p>Chargement de l'observatoire mondial…</p></div></section>`; }
+  const l = listeMonde();
+  const parG = {}; MONDE.forEach((o) => { parG[o.g] = (parG[o.g] || 0) + 1; });
+  return `<section class="page"><div class="wrap">
+    <div class="entete-page"><h2>Observatoire mondial</h2>
+      <p class="muted">Les ${MONDE.length} groupes de métiers de la classification internationale CITP-08 (ISCO-08), avec leur exposition à l'IA générative mesurée par l'Organisation internationale du travail.</p></div>
+    <div class="grille g3" style="margin-bottom:22px">
+      ${["G4", "G3", "G2", "G1", "MIN", "NON"].map((g) => `<div class="carte-fond"><span class="tag ${gradient(g).cls}">${gradient(g).label}</span><div class="score-gros" style="margin-top:8px">${parG[g] || 0}</div><p class="small muted" style="margin:4px 0 0">groupes de métiers</p></div>`).join("")}
+    </div>
+    <div class="carte" style="margin-bottom:22px"><div class="grille" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+      <div><label for="m-q">Rechercher</label><input id="m-q" type="search" value="${esc(filtresMonde.q)}" data-input="m-q" placeholder="ex. comptable, ingénieur, infirmier"></div>
+      <div><label for="m-gg">Grand groupe</label><select id="m-gg" data-change="m-gg"><option value="">Tous</option>${Object.entries(GRANDS_GROUPES).filter(([k]) => MONDE.some((o) => o.c[0] === k)).map(([k, v]) => `<option value="${k}" ${k === filtresMonde.gg ? "selected" : ""}>${k} — ${esc(v)}</option>`).join("")}</select></div>
+      <div><label for="m-tri">Trier</label><select id="m-tri" data-change="m-tri">
+        <option value="expo" ${filtresMonde.tri === "expo" ? "selected" : ""}>Plus exposés d'abord</option>
+        <option value="asc" ${filtresMonde.tri === "asc" ? "selected" : ""}>Moins exposés d'abord</option>
+        <option value="nom" ${filtresMonde.tri === "nom" ? "selected" : ""}>Ordre alphabétique</option></select></div>
+    </div></div>
+    <p id="m-compte"><strong>${l.length}</strong> groupe(s)</p>
+    <div class="grille g3" id="m-liste">${l.slice(0, 60).map(carteCitp).join("")}</div>
+    <p class="small muted" id="m-plus">${l.length > 60 ? "60 premiers résultats affichés : affinez la recherche pour voir les autres." : ""}</p>
+    ${blocSourceOIT("concerné")}
+  </div></section>`;
+}
+function rafraichirMonde() {
+  const l = listeMonde();
+  $("#m-compte").innerHTML = `<strong>${l.length}</strong> groupe(s)`;
+  $("#m-liste").innerHTML = l.slice(0, 60).map(carteCitp).join("");
+  $("#m-plus").textContent = l.length > 60 ? "60 premiers résultats affichés : affinez la recherche pour voir les autres." : "";
+}
+function pageCitp(code) {
+  if (!MONDE) { chargerMonde().then(() => { if (location.hash.startsWith("#/citp")) rendre(); }); return `<section class="page"><div class="wrap"><p>Chargement…</p></div></section>`; }
+  const o = MONDE.find((x) => x.c === code);
+  if (!o) return pageIntrouvable();
+  const gr = gradient(o.g), lies = METIERS.filter((m) => m.isco === code);
+  const traduit = o.t.some((t) => t[0]);
+  return `<section class="page"><div class="wrap">
+    <p class="fil"><a href="#/monde">Observatoire mondial</a> › ${esc(GRANDS_GROUPES[o.c[0]] || "")}</p>
+    <div class="carte" style="display:flex;gap:28px;align-items:center;flex-wrap:wrap;margin-bottom:24px">
+      <div style="flex:1;min-width:240px"><p class="small muted" style="margin:0 0 4px">CITP-08 ${o.c} · ${esc(o.en)}</p>
+        <h2 style="margin-bottom:6px">${esc(o.fr)}</h2><span class="tag ${gr.cls}">${gr.label}</span></div>
+      <div style="min-width:200px"><p class="small muted" style="margin:0">Exposition à l'IA générative (OIT)</p>
+        <div class="score-gros">${o.m}<span class="small muted">/100</span></div>${jauge(o.m, barreDe(gr.cls))}
+        <p class="small muted" style="margin:6px 0 0">Écart-type entre tâches : ${o.sd}</p></div>
+    </div>
+    <div class="carte-fond" style="margin-bottom:24px"><p style="margin:0">${gr.desc}</p></div>
+    ${lies.length ? `<div class="carte" style="margin-bottom:24px"><h3>Métiers détaillés sur ENGINEERSKILLS IA</h3><p style="margin:0">${lies.map((m) => `<a href="#/metier/${m.id}">${esc(m.n)}</a>`).join(" · ")}</p></div>` : ""}
+    <div class="carte"><h3>Tâches de référence (${o.t.length})</h3>
+      ${traduit ? "" : `<p class="small muted">Ce groupe n'est pas encore traduit : les tâches sont affichées dans leur version originale de l'OIT.</p>`}
+      ${blocTaches(o.t)}</div>
+    ${blocSourceOIT(o.c)}
   </div></section>`;
 }
 
@@ -370,7 +488,7 @@ function diagResultat() {
       <div class="carte"><h3>Radar de compétences</h3>${radar(diag.axes, r.cible)}</div>
       <div class="carte"><h3>Lecture de votre profil</h3>
         <p>Métier analysé : <strong>${esc(r.m.n)}</strong>.</p>
-        <p>${r.exposition >= 55 ? "Une grande part de votre temps porte sur des tâches que l'IA peut automatiser. C'est le moment de déplacer votre valeur vers le contrôle, l'analyse et la relation." : r.exposition >= 40 ? "Votre activité mélange tâches automatisables et tâches humaines : l'enjeu est d'apprendre à travailler avec l'IA pour gagner du temps." : "Votre activité repose surtout sur des tâches humaines. L'IA peut néanmoins vous faire gagner du temps sur les tâches annexes."}</p>
+        <p>${r.exposition >= 50 ? "Une grande part de votre temps porte sur des tâches que l'IA peut automatiser. C'est le moment de déplacer votre valeur vers le contrôle, l'analyse et la relation." : r.exposition >= 40 ? "Votre activité mélange tâches automatisables et tâches humaines : l'enjeu est d'apprendre à travailler avec l'IA pour gagner du temps." : "Votre activité repose surtout sur des tâches humaines. L'IA peut néanmoins vous faire gagner du temps sur les tâches annexes."}</p>
         ${faibles.length ? `<p><strong>Vos 3 priorités :</strong> ${faibles.map((a) => esc(a.nom)).join(", ")}.</p>` : `<p><strong>Toutes vos compétences atteignent le niveau visé.</strong> Pensez à les entretenir.</p>`}
       </div>
     </div>
@@ -383,7 +501,7 @@ function diagResultat() {
       <button class="btn btn-clair" data-act="diag-etape" data-arg="3">Modifier mes réponses</button>
       <button class="btn btn-clair" data-act="imprimer">Imprimer / PDF</button>
       <button class="btn btn-clair" data-act="diag-reset">Nouveau diagnostic</button></div>
-    <p class="small muted" style="margin-top:16px">Score = 45 % × (100 − exposition) + 55 % × compétences de résilience. Résultat indicatif : <a href="#/methodologie">voir la méthode</a>.</p>`;
+    <p class="small muted" style="margin-top:16px">Score = 45 % × (100 − exposition) + 55 % × compétences de résilience. Exposition calculée à partir des scores de tâches de l'OIT, pondérés par votre temps. Résultat indicatif : <a href="#/methodologie">voir la méthode</a>.</p>`;
 }
 
 /* ---------- Espace entreprise ---------- */
@@ -400,7 +518,7 @@ function analyseEntreprise() {
   });
   const effTot = lignes.reduce((n, l) => n + l.eff, 0);
   const expoMoy = effTot ? Math.round(lignes.reduce((n, l) => n + l.e * l.eff, 0) / effTot) : 0;
-  const effExpose = lignes.filter((l) => l.e >= 55).reduce((n, l) => n + l.eff, 0);
+  const effExpose = lignes.filter((l) => l.e >= 50).reduce((n, l) => n + l.eff, 0);
   const heures = lignes.reduce((n, l) => n + l.heures, 0);
   return { lignes, effTot, expoMoy, effExpose, heures };
 }
@@ -424,7 +542,7 @@ function pageEntreprise() {
     <div class="grille g4" style="margin-bottom:18px">
       <div class="carte"><p class="small muted" style="margin:0">Effectif analysé</p><div class="score-gros">${a.effTot}</div></div>
       <div class="carte"><p class="small muted" style="margin:0">Exposition moyenne</p><div class="score-gros">${a.expoMoy}<span class="small muted">/100</span></div>${jauge(a.expoMoy, niveauMetier(a.expoMoy).barre)}</div>
-      <div class="carte"><p class="small muted" style="margin:0">Salariés en métier fortement exposé</p><div class="score-gros">${a.effExpose}</div><p class="small muted" style="margin:0">soit ${Math.round((a.effExpose / a.effTot) * 100)} % de l'effectif</p></div>
+      <div class="carte"><p class="small muted" style="margin:0">Salariés en métier fortement exposé (score OIT ≥ 50)</p><div class="score-gros">${a.effExpose}</div><p class="small muted" style="margin:0">soit ${Math.round((a.effExpose / a.effTot) * 100)} % de l'effectif</p></div>
       <div class="carte"><p class="small muted" style="margin:0">Plan de formation</p><div class="score-gros">${a.heures.toLocaleString("fr-FR")}<span class="small muted"> h</span></div><p class="small muted" style="margin:0">2 formations prioritaires par métier</p></div>
     </div>
     <div class="carte" style="margin-bottom:18px"><h3>Détail par métier</h3><div class="table-scroll"><table>
@@ -464,8 +582,8 @@ function pageEcole() {
   choisis.forEach((m) => m.t.forEach((t) => { if (!taches.some((x) => x[0] === t[0])) taches.push(t); }));
   taches.sort((a, b) => b[1] - a[1]);
   const cochees = taches.filter((t) => ecole.taches.includes(t[0]));
-  const partAuto = cochees.length ? Math.round((cochees.filter((t) => t[1] >= 65).length / cochees.length) * 100) : 0;
-  const humainesManquantes = taches.filter((t) => t[1] < 35 && !ecole.taches.includes(t[0]));
+  const partAuto = cochees.length ? Math.round((cochees.filter((t) => t[1] >= 50).length / cochees.length) * 100) : 0;
+  const humainesManquantes = taches.filter((t) => t[1] < 25 && !ecole.taches.includes(t[0]));
   const comptage = {};
   choisis.forEach((m) => m.f.forEach((f) => { comptage[f] = (comptage[f] || 0) + 1; }));
   ["T1", "T2", "T5"].forEach((f) => { comptage[f] = (comptage[f] || 0) + 0.5; });
@@ -484,7 +602,7 @@ function pageEcole() {
       </div>
       <div>
         <div class="carte" style="margin-bottom:18px"><h3>Diagnostic du programme</h3>
-          ${cochees.length ? `<p class="small muted" style="margin:0">Part du programme centrée sur des tâches automatisables</p>
+          ${cochees.length ? `<p class="small muted" style="margin:0">Part du programme centrée sur des tâches exposées (score OIT ≥ 50)</p>
             <div class="score-gros">${partAuto} %</div>${jauge(partAuto, partAuto >= 50 ? "niv-auto" : partAuto >= 25 ? "niv-aug" : "niv-hum")}
             <p style="margin-top:12px">${partAuto >= 50 ? "Le programme forme surtout à des tâches que l'IA prend en charge. Il faut rééquilibrer vers l'analyse critique, la conception et la relation." : partAuto >= 25 ? "Le programme est équilibré mais une partie importante porte sur des tâches automatisables : intégrez l'IA comme outil dans ces enseignements." : "Le programme est centré sur des compétences durables. Ajoutez l'usage maîtrisé de l'IA pour compléter."}</p>`
             : `<p class="muted">Cochez à gauche les tâches que votre programme travaille pour obtenir le diagnostic.</p>`}
@@ -570,7 +688,16 @@ function rechercher(q) {
     formations: FORMATIONS.filter((f) => ok(f.n + " " + f.o + " " + f.p.join(" ")))
   };
 }
+function resultatsMonde(q) {
+  chargerMonde().then((l) => {
+    const mots = norm(q).split(/\s+/).filter((w) => w.length > 1);
+    const r = l.filter((o) => mots.length && mots.every((w) => norm(o.fr + " " + o.en + " " + o.c).includes(w)));
+    const z = $("#r-monde");
+    if (z && r.length) z.innerHTML = `<h3 style="margin-top:24px">Groupes de métiers dans le monde (CITP-08)</h3><div class="grille g3">${r.slice(0, 12).map(carteCitp).join("")}</div>`;
+  }).catch(() => {});
+}
 function pageRecherche(q) {
+  setTimeout(() => resultatsMonde(q), 0);
   const r = rechercher(q);
   const total = r.secteurs.length + r.metiers.length + r.formations.length;
   return `<section class="page"><div class="wrap">
@@ -581,7 +708,8 @@ function pageRecherche(q) {
     ${r.secteurs.length ? `<h3 style="margin-top:24px">Secteurs</h3><div class="choix">${r.secteurs.map((s) => `<button data-act="aller" data-arg="#/observatoire/${s.id}">${esc(s.nom)}</button>`).join("")}</div>` : ""}
     ${r.metiers.length ? `<h3 style="margin-top:24px">Métiers</h3><div class="grille g3">${r.metiers.map(carteMetier).join("")}</div>` : ""}
     ${r.formations.length ? `<h3 style="margin-top:24px">Formations</h3><div class="grille g3">${r.formations.map((f) => carteFormation(f)).join("")}</div>` : ""}
-    ${total ? "" : `<p class="muted">Aucun résultat. Essayez un mot plus simple (ex. « maintenance », « chiffrage », « données ») ou parcourez l'<a href="#/observatoire">observatoire</a>.</p>`}
+    <div id="r-monde"></div>
+    ${total ? "" : `<p class="muted">Aucun résultat parmi les métiers détaillés. Essayez un mot plus simple (ex. « maintenance », « chiffrage », « données ») ou parcourez l'<a href="#/observatoire">observatoire</a>.</p>`}
   </div></section>`;
 }
 
@@ -589,29 +717,35 @@ function pageRecherche(q) {
 function pageMethodologie() {
   return `<section class="page"><div class="wrap" style="max-width:820px">
     <h2>Méthodologie et sources</h2>
-    <div class="alerte" style="margin-bottom:22px">Version de démonstration : les scores d'exposition ont été estimés pour illustrer la méthode. Ils doivent être validés avec les sources ci-dessous avant tout usage réel.</div>
-    <h3>1. Une analyse par tâche, pas par métier</h3>
-    <p>Un métier n'est presque jamais remplacé en bloc : ce sont ses tâches qui évoluent. Chaque métier est donc décomposé en tâches principales, et chaque tâche reçoit un score d'exposition à l'IA de 0 à 100.</p>
-    <table style="margin-bottom:20px"><thead><tr><th>Score</th><th>Catégorie</th><th>Signification</th></tr></thead><tbody>
-      <tr><td>65 à 100</td><td><span class="tag auto">Automatisable</span></td><td>L'IA peut réaliser l'essentiel de la tâche ; l'humain contrôle.</td></tr>
-      <tr><td>35 à 64</td><td><span class="tag aug">Augmentée</span></td><td>L'humain reste aux commandes, l'IA accélère ou assiste.</td></tr>
-      <tr><td>0 à 34</td><td><span class="tag hum">Humaine</span></td><td>Jugement, responsabilité, relation ou geste technique.</td></tr></tbody></table>
-    <h3>2. Exposition d'un métier</h3>
-    <p>C'est la moyenne des scores de ses tâches. Dans le diagnostic individuel, cette moyenne est pondérée par le temps que la personne consacre réellement à chaque tâche.</p>
-    <h3>3. Score d'employabilité</h3>
-    <p>Score = 45 % × (100 − exposition des tâches) + 55 % × compétences de résilience. Les compétences de résilience sont la moyenne pondérée des six axes auto-évalués, avec un poids plus fort pour l'esprit critique, l'adaptabilité, la maîtrise de l'IA et le relationnel.</p>
-    <h3>4. Recommandations de formation</h3>
-    <p>Chaque formation est rattachée aux métiers pour lesquels elle est pertinente et aux axes de compétences qu'elle développe. Le parcours proposé combine les formations du métier et celles qui comblent les écarts entre le niveau déclaré et le niveau visé (4/5).</p>
-    <h3>5. Sources à mobiliser pour la version réelle</h3>
+    <p class="muted">Version 2.0 — décembre 2026</p>
+    <h3>1. Une analyse par tâche, issue de l'OIT</h3>
+    <p>Un métier est rarement remplacé en bloc : ce sont ses tâches qui évoluent. Les scores affichés proviennent de l'<strong>indice mondial d'exposition des métiers à l'IA générative</strong> publié par l'Organisation internationale du travail en 2025. L'OIT y attribue à chaque tâche de la classification internationale des professions (CITP-08, en anglais ISCO-08) un score de 0 (la tâche ne peut pas être réalisée par l'IA générative actuelle) à 1 (elle pourrait l'être entièrement). Ces scores combinent une enquête auprès de travailleurs, l'avis d'experts internationaux et des prédictions de modèles d'IA.</p>
+    <p>Sur ce site, les scores sont multipliés par 100. Le score d'un métier est la moyenne des scores de ses tâches, telle que publiée par l'OIT.</p>
+    <table style="margin-bottom:20px"><thead><tr><th>Score d'une tâche</th><th>Bande OIT</th></tr></thead><tbody>
+      <tr><td>75 à 100</td><td><span class="tag auto">Élevée</span></td></tr>
+      <tr><td>50 à 74</td><td><span class="tag auto">Moyenne</span></td></tr>
+      <tr><td>25 à 49</td><td><span class="tag aug">Faible</span></td></tr>
+      <tr><td>0 à 24</td><td><span class="tag hum">Très faible</span></td></tr></tbody></table>
+    <h3>2. Les six niveaux d'exposition des métiers</h3>
+    <p>L'OIT classe chaque métier selon la moyenne (μ) et la dispersion (σ) des scores de ses tâches :</p>
+    <table style="margin-bottom:20px"><tbody>
+      ${["G4", "G3", "G2", "G1", "MIN", "NON"].map((g) => `<tr><td style="white-space:nowrap"><span class="tag ${gradient(g).cls}">${gradient(g).label}</span></td><td>${gradient(g).desc}</td></tr>`).join("")}
+    </tbody></table>
+    <h3>3. Des métiers français aux groupes internationaux</h3>
+    <p>Chaque métier détaillé sur le site est rattaché à un groupe CITP-08. La correspondance est établie à partir de la classification européenne <strong>ESCO</strong>, qui associe chaque profession à un groupe CITP-08. Lorsque ESCO ne proposait pas de correspondance pertinente, le rattachement a été fait manuellement ; c'est indiqué sur la fiche du métier. Les intitulés français des 427 groupes proviennent d'ESCO.</p>
+    <p><strong>Limite :</strong> un groupe CITP-08 rassemble plusieurs métiers proches. Ses tâches de référence décrivent le groupe et peuvent ne pas toutes correspondre à un poste précis.</p>
+    <h3>4. Diagnostic et score d'employabilité</h3>
+    <p>Dans le diagnostic, l'exposition est la moyenne des scores OIT des tâches, pondérée par le temps que la personne y consacre. Score d'employabilité = 45 % × (100 − exposition) + 55 % × compétences de résilience. Les compétences de résilience sont la moyenne pondérée de six axes auto-évalués. Cette formule est propre à ENGINEERSKILLS IA ; elle ne provient pas de l'OIT.</p>
+    <h3>5. Formations</h3>
+    <p>Le catalogue de formations est indicatif. Son rattachement aux certifications reconnues (RNCP, Répertoire spécifique) et aux fiches métiers ROME 4.0 de France Travail est en cours.</p>
+    <h3>6. Ce que les scores ne disent pas</h3>
+    <p>Les scores mesurent un <strong>potentiel technique</strong>, pas une prévision de pertes d'emplois. L'adoption réelle dépend des coûts, de la réglementation, de l'organisation du travail et des choix des entreprises. Selon l'OIT, la plupart des emplois exposés seront transformés plutôt que supprimés.</p>
+    <h3>7. Sources et licences</h3>
     <ul>
-      <li>Fiches métiers ROME de France Travail, pour la liste des activités de chaque métier.</li>
-      <li>Études de l'OPIIEC sur l'impact de l'IA dans les métiers du numérique, de l'ingénierie et du conseil.</li>
-      <li>Travaux de l'OCDE et de l'Organisation internationale du travail sur l'exposition des professions à l'IA générative.</li>
-      <li>Référentiels de la CTI et des écoles pour les compétences d'ingénieur.</li>
-      <li>Retours d'entreprises partenaires et d'experts métier pour ajuster les scores.</li>
+      <li>Gmyrek, P., Berg, J., Kamiński, K., Konopczyński, F., Ładna, A., Nafradi, B., Rosłaniec, K., Troszyński, M. (2025). <em>Generative AI and Jobs: A Refined Global Index of Occupational Exposure</em>. ILO Working Paper 140. Genève : Bureau international du Travail. © OIT. <a href="https://doi.org/10.54394/HETP0387" target="_blank" rel="noopener">doi.org/10.54394/HETP0387</a> — licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>. Données : <a href="https://github.com/pgmyrek/2025_GenAI_scores_ISCO08" target="_blank" rel="noopener">dépôt des auteurs</a>.</li>
+      <li>ESCO — classification européenne des aptitudes, compétences, certifications et professions, Commission européenne. <a href="https://esco.ec.europa.eu/fr" target="_blank" rel="noopener">esco.ec.europa.eu</a></li>
     </ul>
-    <h3>6. Limites</h3>
-    <p>Les scores décrivent un potentiel technique, pas une prévision d'emploi : l'adoption réelle dépend des coûts, de la réglementation, de l'organisation et de l'acceptation par les équipes.</p>
+    <div class="alerte"><strong>Avertissement (adaptation).</strong> Ce site est une adaptation d'une œuvre protégée par le droit d'auteur de l'Organisation internationale du Travail (OIT). Cette adaptation n'a pas été préparée, revue ni approuvée par l'OIT et ne doit pas être considérée comme une adaptation officielle de l'OIT. L'OIT décline toute responsabilité quant à son contenu et à son exactitude. La responsabilité en incombe uniquement à l'auteur de l'adaptation. Les tâches en français sont une traduction non officielle ; le texte original anglais est affiché sous chaque tâche.</div>
   </div></section>`;
 }
 function pageMentions() {
@@ -644,13 +778,13 @@ function routeur() {
   const pages = {
     "": () => pageAccueil(), observatoire: () => pageObservatoire(arg), metier: () => pageMetier(arg),
     diagnostic: () => pageDiagnostic(arg), entreprise: pageEntreprise, ecole: pageEcole,
-    formations: pageFormations, recherche: () => pageRecherche(arg), methodologie: pageMethodologie, mentions: pageMentions
+    formations: pageFormations, recherche: () => pageRecherche(arg), monde: pageMonde, citp: () => pageCitp(arg), methodologie: pageMethodologie, mentions: pageMentions
   };
   $("#contenu").innerHTML = (pages[page] || pageIntrouvable)();
-  const actif = page === "metier" ? "observatoire" : page;
+  const actif = page === "metier" ? "observatoire" : page === "citp" ? "monde" : page;
   $$("#menu a").forEach((a) => a.classList.toggle("actif", a.dataset.r === actif));
   $("#menu").classList.remove("ouvert"); $("#burger").setAttribute("aria-expanded", "false");
-  const titres = { observatoire: "Observatoire", metier: metier(arg)?.n, diagnostic: "Mon diagnostic", entreprise: "Entreprises", ecole: "Écoles", formations: "Formations", recherche: "Recherche", methodologie: "Méthodologie", mentions: "Mentions légales" };
+  const titres = { observatoire: "Observatoire", metier: metier(arg)?.n, diagnostic: "Mon diagnostic", entreprise: "Entreprises", ecole: "Écoles", formations: "Formations", recherche: "Recherche", monde: "Observatoire mondial", citp: "Groupe " + arg, methodologie: "Méthodologie", mentions: "Mentions légales" };
   document.title = (titres[page] ? titres[page] + " — " : "") + "ENGINEERSKILLS IA";
 }
 function rendre() { const y = window.scrollY; routeur(); window.scrollTo(0, y); }
@@ -704,12 +838,15 @@ document.addEventListener("change", (ev) => {
     memoire.ecrire("ecole", ecole); rendre();
   }
   if (c === "f-s") { filtresF.s = el.value; rafraichirFormations(); }
+  if (c === "m-gg") { filtresMonde.gg = el.value; rafraichirMonde(); }
+  if (c === "m-tri") { filtresMonde.tri = el.value; rafraichirMonde(); }
   if (c === "f-l") { filtresF.l = el.value; rafraichirFormations(); }
 });
 document.addEventListener("input", (ev) => {
   const el = ev.target, c = el.dataset.input;
   if (c === "diag-axe") { diag.axes[el.dataset.arg] = Number(el.value); $("#val-" + el.dataset.arg).textContent = el.value; memoire.ecrire("diag", diag); }
   if (c === "f-q") { filtresF.q = el.value; rafraichirFormations(); }
+  if (c === "m-q") { filtresMonde.q = el.value; rafraichirMonde(); }
 });
 document.addEventListener("submit", (ev) => {
   const f = ev.target.closest("[data-form]");
