@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ENGINEERSKILLS IA — Observatoire des compétences face à l'IA</title>
+  <meta name="description" content="Mesurez l'exposition de votre métier à l'intelligence artificielle et trouvez les formations adaptées à votre secteur : individus, entreprises et écoles.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23dc2626'/%3E%3Ctext x='16' y='23' font-size='20' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3EE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="sr-only" href="#contenu">Aller au contenu</a>
+
+  <header class="top">
+    <div class="wrap">
+      <a class="logo" href="#/"><b>E</b> ENGINEERSKILLS <span>IA</span></a>
+      <button class="burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false">☰</button>
+      <nav class="menu" id="menu">
+        <a href="#/" data-r="">Accueil</a>
+        <a href="#/observatoire" data-r="observatoire">Observatoire</a>
+        <a href="#/diagnostic" data-r="diagnostic">Mon diagnostic</a>
+        <a href="#/entreprise" data-r="entreprise">Entreprises</a>
+        <a href="#/ecole" data-r="ecole">Écoles</a>
+        <a href="#/formations" data-r="formations">Formations</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu"></main>
+
+  <div class="modale" id="modale" hidden role="dialog" aria-modal="true">
+    <div class="voile" data-fermer></div>
+    <div class="boite">
+      <button class="fermer" data-fermer aria-label="Fermer">×</button>
+      <div id="modale-contenu"></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="wrap grille g3">
+      <div>
+        <h4>ENGINEERSKILLS IA</h4>
+        <p>Préserver et faire évoluer le capital de compétences des ingénieurs et des professionnels face à l'intelligence artificielle.</p>
+      </div>
+      <div>
+        <h4>La plateforme</h4>
+        <p><a href="#/methodologie">Méthodologie et sources</a><br>
+           <a href="#/formations">Catalogue des formations</a><br>
+           <a href="#/mentions">Mentions légales et données personnelles</a></p>
+      </div>
+      <div>
+        <h4>Projet</h4>
+        <p>Démonstrateur réalisé dans le cadre du Projet 9 « Innovation » — CESI École d'ingénieurs. Les scores affichés sont indicatifs.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
